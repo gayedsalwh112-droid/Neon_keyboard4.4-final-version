@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEON PC KEYBOARD v3.0 - مدرب الاختصارات</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#050811" />
+  <style>
+    :root {
+      /* 1. الأساسي: أزرق نيون */
+      --neon: #00f3ff;
+      --neon-soft: rgba(0, 243, 255, 0.16);
+      --neon-glow: rgba(0, 243, 255, 0.58);
+      --bg: #060913;
+      --panel: #0b1120;
+      --key-bg: #0f172a;
+      --text: #e2e8f0;
+    }
+
+    /* 2. أحمر نيون */
+    body.theme-red {
+      --neon: #ff2e2e;
+      --neon-soft: rgba(255, 46, 46, 0.18);
+      --neon-glow: rgba(255, 46, 46, 0.65);
+    }
+
+    /* 3. أصفر نيون */
+    body.theme-yellow {
+      --neon: #facc15;
+      --neon-soft: rgba(250, 204, 21, 0.18);
+      --neon-glow: rgba(250, 204, 21, 0.62);
+    }
+
+    /* 4. أخضر نيون */
+    body.theme-green {
+      --neon: #22c55e;
+      --neon-soft: rgba(34, 197, 94, 0.18);
+      --neon-glow: rgba(34, 197, 94, 0.60);
+    }
+
+    /* 5. بنفسجي نيون */
+    body.theme-purple {
+      --neon: #c084fc;
+      --neon-soft: rgba(192, 132, 252, 0.18);
+      --neon-glow: rgba(192, 132, 252, 0.60);
+    }
+
+    /* 6. زهري نيون */
+    body.theme-pink {
+      --neon: #ff2a85;
+      --neon-soft: rgba(255, 42, 133, 0.18);
+      --neon-glow: rgba(255, 42, 133, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-height: 100dvh;
+    }
+
+    /* 1. الواجهة الرسومية الافتتاحية (Splash Screen) */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #121a30 0%, #050811 75%);
+      z-index: 3000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 18px 22px;
+      text-align: center;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    #splashScreen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-top {
+      margin-top: 9vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .splash-logo {
+      width: 82px;
+      height: 82px;
+      border-radius: 22px;
+      border: 2px solid var(--neon);
+      box-shadow: 0 0 24px var(--neon-glow), inset 0 0 14px var(--neon-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      background: rgba(11, 17, 32, 0.92);
+      animation: pulseGlow 2s infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      from { box-shadow: 0 0 14px var(--neon-soft); }
+      to { box-shadow: 0 0 28px var(--neon-glow); }
+    }
+
+    .splash-title {
+      font-size: 23px;
+      font-weight: 900;
+      color: var(--neon);
+      text-shadow: 0 0 12px var(--neon-glow);
+      direction: ltr;
+      letter-spacing: 1px;
+    }
+
+    .splash-sub {
+      font-size: 14px;
+      color: #cbd5e1;
+      max-width: 320px;
+      line-height: 1.65;
+    }
+
+    .splash-btn {
+      margin-top: 10px;
+      background: var(--neon);
+      color: #050811;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 32px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 18px var(--neon-glow);
+      transition: transform 0.1s ease;
+    }
+
+    .splash-btn:active {
+      transform: scale(0.95);
+    }
+
+    .splash-credits {
+      width: 100%;
+      max-width: 360px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .powered-label {
+      font-size: 12px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      direction: ltr;
+    }
+
+    .powered-names {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--neon);
+      text-shadow: 0 0 8px var(--neon-glow);
+      line-height: 1.6;
+    }
+
+    /* 2. واجهة حركة الشعار (Logo Intro Animation Overlay) */
+    #logoIntroOverlay {
+      position: fixed;
+      inset: 0;
+      background: #040711;
+      z-index: 2900;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      transition: opacity 0.65s ease;
+    }
+
+    #logoIntroOverlay.active {
+      display: flex;
+    }
+
+    #logoIntroOverlay.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .logo-stage {
+      position: relative;
+      width: 220px;
+      height: 238px;
+      filter: drop-shadow(0 0 16px rgba(0, 243, 255, 0.75));
+    }
+
+    .logo-piece {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0;
+    }
+
+    #logoIntroOverlay.play .piece-right {
+      animation: slideFromRight 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+    }
+
+    #logoIntroOverlay.play .piece-center {
+      transform-origin: 50% 34%;
+      animation: popFromCenter 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) 0.55s forwards;
+    }
+
+    #logoIntroOverlay.play .piece-left {
+      animation: slideFromLeft 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.90s forwards;
+    }
+
+    @keyframes slideFromRight {
+      0% { opacity: 0; transform: translateX(130px) scale(0.92); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    @keyframes popFromCenter {
+      0% { opacity: 0; transform: scale(0); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes slideFromLeft {
+      0% { opacity: 0; transform: translateX(-130px) scale(0.92); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    /* 3. نافذة تحديد الجنس في أول دخول */
+    #genderOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 17, 0.96);
+      z-index: 2800;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      gap: 16px;
+    }
+
+    #genderOverlay.open {
+      display: flex;
+    }
+
+    .gender-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .gender-card {
+      background: var(--panel);
+      border: 2px solid var(--neon);
+      border-radius: 16px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 0 14px var(--neon-soft);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .gender-card:active {
+      transform: scale(0.95);
+      background: var(--neon-soft);
+    }
+
+    .gender-card img {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--neon);
+      background: #040711;
+    }
+
+    .gender-card span {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--neon);
+    }
+
+    /* البطاقات الأساسية */
+    .card {
+      background: var(--panel);
+      border: 1.5px solid var(--neon);
+      border-radius: 14px;
+      box-shadow: 0 0 12px var(--neon-soft), inset 0 0 8px var(--neon-soft);
+      padding: 9px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--neon);
+      text-shadow: 0 0 8px var(--neon-glow);
+      letter-spacing: 0.4px;
+      direction: ltr;
+    }
+
+    .status-badge {
+      border: 1px dashed var(--neon);
+      border-radius: 10px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .btn {
+      background: var(--key-bg);
+      color: var(--text);
+      border: 1px solid var(--neon);
+      border-radius: 9px;
+      padding: 6px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+      background: var(--neon);
+      color: #040711;
+    }
+
+    /* 4. شخصية الشرح التفاعلي + فقاعة الكلام */
+    .character-stage {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.42);
+      border-radius: 12px;
+      padding: 7px 9px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .character-stage.hidden {
+      display: none;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 2px solid var(--neon);
+      box-shadow: 0 0 12px var(--neon-glow);
+      background: #060913;
+      overflow: hidden;
+      animation: avatarFloat 2.6s ease-in-out infinite;
+    }
+
+    .avatar-wrap.talk-bounce {
+      animation: avatarPop 0.35s ease;
+    }
+
+    @keyframes avatarFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    @keyframes avatarPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.12) rotate(-3deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .speech-bubble {
+      position: relative;
+      flex: 1;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid var(--neon);
+      border-radius: 12px;
+      padding: 7px 10px;
+      box-shadow: 0 0 10px var(--neon-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .explain-combo {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--neon);
+      direction: ltr;
+      text-align: right;
+    }
+
+    .explain-text {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #f8fafc;
+    }
+
+    .editor-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+    }
+
+    textarea#editor {
+      width: 100%;
+      min-height: 92px;
+      flex: 1;
+      background: #040711;
+      color: #f1f5f9;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+      font-family: "Consolas", "Courier New", monospace;
+      resize: none;
+      outline: none;
+      user-select: text;
+      direction: ltr;
+      text-align: left;
+    }
+
+    textarea#editor:focus {
+      border-color: var(--neon);
+      box-shadow: 0 0 8px var(--neon-soft);
+    }
+
+    .keyboard {
+      direction: ltr;
+      display: flex;
+      flex-direction: column;
+      gap: 4.5px;
+      padding: 7px 5px;
+    }
+
+    .kb-row {
+      display: flex;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .key {
+      flex: 1;
+      min-width: 0;
+      height: 34px;
+      background: var(--key-bg);
+      color: #f8fafc;
+      border: 1px solid var(--neon);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 1px;
+      box-shadow: 0 0 4px var(--neon-soft);
+      transition: transform 0.06s ease, background 0.12s ease;
+    }
+
+    .key.fn-key {
+      height: 28px;
+      font-size: 9.8px;
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .key span.sub {
+      font-size: 8.2px;
+      opacity: 0.7;
+      line-height: 1;
+    }
+
+    .key:active, .key.pressed {
+      transform: scale(0.93);
+      background: var(--neon);
+      color: #040711;
+      box-shadow: 0 0 12px var(--neon-glow);
+    }
+
+    .key.active-mod {
+      background: var(--neon);
+      color: #040711;
+      box-shadow: 0 0 14px var(--neon-glow);
+    }
+
+    .w-12 { flex: 1.25; }
+    .w-15 { flex: 1.55; }
+    .w-18 { flex: 1.85; }
+    .w-space { flex: 4.5; }
+
+    .footer-credit {
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+      padding: 2px 0 4px;
+    }
+
+    .footer-credit span {
+      color: var(--neon);
+      font-weight: 700;
+    }
+
+    /* Exit Overlay for Alt + F4 */
+    #exitOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 16, 0.96);
+      z-index: 2700;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 14px;
+    }
+
+    #exitOverlay.show {
+      display: flex;
+    }
+
+    /* Modals (Shortcuts / Settings / Quiz) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.90);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 2000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--panel);
+      border: 1.5px solid var(--neon);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 86dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 0 20px var(--neon-soft);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--neon);
+      font-weight: 800;
+      gap: 8px;
+    }
+
+    .modal-search {
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .modal-search input {
+      width: 100%;
+      background: #040711;
+      border: 1px solid var(--neon);
+      border-radius: 8px;
+      padding: 7px 10px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      user-select: text;
+    }
+
+    .modal-body {
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13.5px;
+    }
+
+    .shortcut-item {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 7px 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .shortcut-code {
+      direction: ltr;
+      font-family: monospace;
+      font-weight: 800;
+      color: var(--neon);
+      background: rgba(0, 0, 0, 0.55);
+      padding: 3px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    /* Settings Items */
+    .setting-group {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .setting-label {
+      font-weight: 800;
+      color: var(--neon);
+      font-size: 13px;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .color-pill {
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 7px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      background: #060913;
+      color: #fff;
+    }
+
+    .color-pill.selected {
+      border-color: var(--neon);
+      box-shadow: 0 0 10px var(--neon-glow);
+      color: var(--neon);
+    }
+
+    /* Quiz Styling */
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    .quiz-question {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.55;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 10px;
+      border-right: 3px solid var(--neon);
+      border-radius: 8px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .quiz-opt-btn {
+      background: var(--key-bg);
+      color: #f8fafc;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: right;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-opt-btn.correct {
+      background: rgba(34, 197, 94, 0.25);
+      border-color: #22c55e;
+      color: #86efac;
+    }
+
+    .quiz-opt-btn.wrong {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    .blank-wrap {
+      display: flex;
+      gap: 8px;
+      direction: ltr;
+    }
+
+    .blank-wrap input {
+      flex: 1;
+      background: #040711;
+      border: 1.5px solid var(--neon);
+      border-radius: 9px;
+      padding: 9px 10px;
+      color: #fff;
+      font-size: 14px;
+      font-family: monospace;
+      outline: none;
+      user-select: text;
+    }
+
+    .quiz-feedback {
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    .quiz-feedback.ok {
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid #22c55e;
+      color: #bbf7d0;
+    }
+
+    .quiz-feedback.err {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid #ef4444;
+      color: #fecaca;
+    }
+
+    /* ===== لوحة المفاتيح العرضية ===== */
+    #lsOverlay {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      z-index: 900; display: none; flex-direction: column;
+      background: #02040a; direction: ltr; touch-action: manipulation; user-select: none;
+    }
+    #lsOverlay.open { display: flex; }
+    #lsOverlay.rot { width: 100vh; height: 100vw; transform-origin: top left; transform: rotate(90deg) translateY(-100%); }
+    .ls-head { display: flex; align-items: center; gap: 6px; padding: 6px 8px; flex-wrap: nowrap; }
+    .ls-head .btn { padding: 5px 9px; font-size: 12px; white-space: nowrap; }
+    .ls-head input[type=color] { width: 34px; height: 30px; padding: 0; border: 1px solid var(--neon); border-radius: 6px; background: none; }
+    .ls-bubble { flex: 1; min-width: 0; direction: rtl; background: rgba(15,23,42,.92); border: 1.5px solid var(--neon);
+      border-radius: 10px; padding: 3px 9px; box-shadow: 0 0 10px var(--neon-soft); max-height: 46px; overflow: hidden; }
+    .ls-bubble b { color: var(--neon); font-size: 12px; display: block; direction: ltr; text-align: right; }
+    .ls-bubble span { color: #f8fafc; font-size: 11px; line-height: 1.35; display: block; }
+    .ls-stage { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 4px 8px 8px; }
+    #lsBoard { position: relative; border-radius: 14px; background: #04060d; border: 1.5px solid var(--neon);
+      box-shadow: 0 0 22px var(--neon-glow), inset 0 0 18px var(--neon-soft); }
+    .ls-key { position: absolute; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; cursor: pointer; background-color: #060a14; background-repeat: no-repeat;
+      background-origin: border-box; border: 1px solid var(--neon); border-radius: 6px; line-height: 1;
+      text-shadow: 0 0 5px #000, 0 0 3px #000; box-shadow: 0 0 5px var(--neon-soft); transition: filter .08s, transform .06s; }
+    .ls-key i { font-style: normal; opacity: .8; }
+    .ls-key.pressed { filter: brightness(1.9); transform: scale(.95); }
+    .ls-key.on { background-color: var(--neon-soft); box-shadow: 0 0 14px var(--neon-glow); outline: 2px solid var(--neon); }
+  </style>
+</head>
+<body>
+
+  <!-- 1. الواجهة الرسومية الافتتاحية (Splash Screen) -->
+  <div id="splashScreen">
+    <div class="splash-top">
+      <div class="splash-logo">⌨️⚡</div>
+      <div class="splash-title">NEON PC KEYBOARD v3.0</div>
+      <div class="splash-sub">
+        مدرب اختصارات لوحة المفاتيح التفاعلي لطلاب السنة الأولى — اضغط أي اختصار لتعرف وظيفته فوراً بالعربي وتجربه عملياً.
+      </div>
+      <button type="button" class="splash-btn" id="btnEnterApp">ابدأ التدريب الآن 🚀</button>
+    </div>
+
+    <div class="splash-credits">
+      <div class="powered-label">Powered by</div>
+      <div class="powered-names">Saleh saleh<br>(ادمن الدوري الايطالي)<br>And<br>Remaz Al Ousta</div>
+    </div>
+  </div>
+
+  <!-- 2. شاشة عرض الشعار بعد الواجهة الرسومية (Logo Intro Animation) -->
+  <div id="logoIntroOverlay">
+    <div class="logo-stage">
+      <img src="data:image/png;base64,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" alt="" class="logo-piece piece-right" />
+      <img src="data:image/png;base64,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" alt="" class="logo-piece piece-center" />
+      <img src="data:image/png;base64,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" alt="" class="logo-piece piece-left" />
+    </div>
+  </div>
+
+  <!-- شاشة الخروج عند ضغط Alt + F4 -->
+  <div id="exitOverlay">
+    <div style="font-size:44px;">🚪⚡</div>
+    <div style="font-size:19px; font-weight:800; color:var(--neon);">تم تنفيذ أمر الخروج (Alt + F4)</div>
+    <div style="font-size:14px; color:#cbd5e1; max-width:320px; line-height:1.6;">
+      في نظام ويندوز، يقوم <b>Alt + F4</b> بإغلاق البرنامج أو النافذة النشطة فوراً.
+    </div>
+    <button type="button" class="splash-btn" id="btnReopenApp">العودة إلى التطبيق ↩️</button>
+  </div>
+
+  <div class="card top-bar">
+    <div class="header-row">
+      <div class="title">NEON KEYBOARD v3.0 ⚡</div>
+      <div class="status-badge" id="statusBadge">جاهز للتدريب</div>
+    </div>
+
+    <div class="controls">
+      <button type="button" class="btn" id="btnQuiz">🎯 اختبار</button>
+      <button type="button" class="btn" id="btnShortcuts">📖 الاختصارات</button>
+      <button type="button" class="btn" id="btnSettings">⚙️ الإعدادات</button>
+      <button type="button" class="btn" id="btnClear">🗑️ مسح</button>
+      <button type="button" class="btn" id="btnLandscape">🖥️ لوحة عرضية</button>
+    </div>
+
+    <!-- شخصية الشرح التفاعلي + فقاعة الكلام -->
+    <div class="character-stage" id="characterStage">
+      <div class="speech-bubble" id="explainBox">
+        <div class="explain-combo" id="explainCombo">💡 أهلاً بك في التدريب!</div>
+        <div class="explain-text" id="explainText">
+          اضغط على <b>Ctrl</b> أو <b>Alt</b> أو <b>Shift</b> ثم أي مفتاح (بما فيها <b>F1</b> إلى <b>F12</b>) لأشرح لك وظيفته فوراً!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card editor-wrap">
+    <textarea id="editor" inputmode="none" spellcheck="false" placeholder="اكتب هنا بالكيبورد بالأسفل أو جرّب الاختصارات..."></textarea>
+  </div>
+
+  <div class="card keyboard" id="keyboard">
+    <!-- Row 0: Function Keys F1 - F12 -->
+    <div class="kb-row">
+      <button type="button" class="key fn-key" data-key="Esc">Esc</button>
+      <button type="button" class="key fn-key" data-key="F1">F1</button>
+      <button type="button" class="key fn-key" data-key="F2">F2</button>
+      <button type="button" class="key fn-key" data-key="F3">F3</button>
+      <button type="button" class="key fn-key" data-key="F4">F4</button>
+      <button type="button" class="key fn-key" data-key="F5">F5</button>
+      <button type="button" class="key fn-key" data-key="F6">F6</button>
+      <button type="button" class="key fn-key" data-key="F7">F7</button>
+      <button type="button" class="key fn-key" data-key="F8">F8</button>
+      <button type="button" class="key fn-key" data-key="F9">F9</button>
+      <button type="button" class="key fn-key" data-key="F10">F10</button>
+      <button type="button" class="key fn-key" data-key="F11">F11</button>
+      <button type="button" class="key fn-key" data-key="F12">F12</button>
+    </div>
+
+    <!-- Row 1: Numbers -->
+    <div class="kb-row">
+      <button type="button" class="key" data-key="1" data-shift="!"><span class="sub">!</span>1</button>
+      <button type="button" class="key" data-key="2" data-shift="@"><span class="sub">@</span>2</button>
+      <button type="button" class="key" data-key="3" data-shift="#"><span class="sub">#</span>3</button>
+      <button type="button" class="key" data-key="4" data-shift="$"><span class="sub">$</span>4</button>
+      <button type="button" class="key" data-key="5" data-shift="%"><span class="sub">%</span>5</button>
+      <button type="button" class="key" data-key="6" data-shift="^"><span class="sub">^</span>6</button>
+      <button type="button" class="key" data-key="7" data-shift="&"><span class="sub">&amp;</span>7</button>
+      <button type="button" class="key" data-key="8" data-shift="*"><span class="sub">*</span>8</button>
+      <button type="button" class="key" data-key="9" data-shift="("><span class="sub">(</span>9</button>
+      <button type="button" class="key" data-key="0" data-shift=")"><span class="sub">)</span>0</button>
+      <button type="button" class="key" data-key="-" data-shift="_"><span class="sub">_</span>-</button>
+      <button type="button" class="key" data-key="=" data-shift="+"><span class="sub">+</span>=</button>
+      <button type="button" class="key w-15" data-key="Backspace">⌫</button>
+    </div>
+
+    <!-- Row 2: QWERTY -->
+    <div class="kb-row">
+      <button type="button" class="key w-12" data-key="Tab">Tab</button>
+      <button type="button" class="key" data-key="Q">Q</button>
+      <button type="button" class="key" data-key="W">W</button>
+      <button type="button" class="key" data-key="E">E</button>
+      <button type="button" class="key" data-key="R">R</button>
+      <button type="button" class="key" data-key="T">T</button>
+      <button type="button" class="key" data-key="Y">Y</button>
+      <button type="button" class="key" data-key="U">U</button>
+      <button type="button" class="key" data-key="I">I</button>
+      <button type="button" class="key" data-key="O">O</button>
+      <button type="button" class="key" data-key="P">P</button>
+      <button type="button" class="key" data-key="[" data-shift="{"><span class="sub">{</span>[</button>
+      <button type="button" class="key" data-key="]" data-shift="}"><span class="sub">}</span>]</button>
+      <button type="button" class="key" data-key="\" data-shift="|"><span class="sub">|</span>\</button>
+    </div>
+
+    <!-- Row 3: ASDF -->
+    <div class="kb-row">
+      <button type="button" class="key w-15" data-key="Caps" id="keyCaps">Caps</button>
+      <button type="button" class="key" data-key="A">A</button>
+      <button type="button" class="key" data-key="S">S</button>
+      <button type="button" class="key" data-key="D">D</button>
+      <button type="button" class="key" data-key="F">F</button>
+      <button type="button" class="key" data-key="G">G</button>
+      <button type="button" class="key" data-key="H">H</button>
+      <button type="button" class="key" data-key="J">J</button>
+      <button type="button" class="key" data-key="K">K</button>
+      <button type="button" class="key" data-key="L">L</button>
+      <button type="button" class="key" data-key=";" data-shift=":"><span class="sub">:</span>;</button>
+      <button type="button" class="key" data-key="'" data-shift="&quot;"><span class="sub">"</span>'</button>
+      <button type="button" class="key w-18" data-key="Enter">Enter</button>
+    </div>
+
+    <!-- Row 4: ZXCV -->
+    <div class="kb-row">
+      <button type="button" class="key w-18" data-key="Shift" id="keyShift">⇧ Shift</button>
+      <button type="button" class="key" data-key="Z">Z</button>
+      <button type="button" class="key" data-key="X">X</button>
+      <button type="button" class="key" data-key="C">C</button>
+      <button type="button" class="key" data-key="V">V</button>
+      <button type="button" class="key" data-key="B">B</button>
+      <button type="button" class="key" data-key="N">N</button>
+      <button type="button" class="key" data-key="M">M</button>
+      <button type="button" class="key" data-key="," data-shift="<"><span class="sub">&lt;</span>,</button>
+      <button type="button" class="key" data-key="." data-shift=">"><span class="sub">&gt;</span>.</button>
+      <button type="button" class="key" data-key="/" data-shift="?"><span class="sub">?</span>/</button>
+      <button type="button" class="key" data-key="ArrowUp">▲</button>
+      <button type="button" class="key w-12" data-key="Delete">Del</button>
+    </div>
+
+    <!-- Row 5: Bottom Modifiers -->
+    <div class="kb-row">
+      <button type="button" class="key w-15" data-key="Ctrl" id="keyCtrl">Ctrl</button>
+      <button type="button" class="key w-12" data-key="Win" id="keyWin">⊞</button>
+      <button type="button" class="key w-12" data-key="Alt" id="keyAlt">Alt</button>
+      <button type="button" class="key w-space" data-key=" ">Space</button>
+      <button type="button" class="key" data-key="ArrowLeft">◀</button>
+      <button type="button" class="key" data-key="ArrowDown">▼</button>
+      <button type="button" class="key" data-key="ArrowRight">▶</button>
+    </div>
+  </div>
+
+
+  <!-- اللوحة العرضية -->
+  <div id="lsOverlay" aria-label="لوحة المفاتيح العرضية">
+    <div class="ls-head">
+      <button type="button" class="btn" id="lsClose">✕</button>
+      <button type="button" class="btn" id="lsPick">🖼️ صورة</button>
+      <button type="button" class="btn" id="lsMode">〰️ خطوط</button>
+      <button type="button" class="btn" id="lsRainbow">🌈</button>
+      <input type="color" id="lsColor" value="#00f3ff" title="لون النيون" />
+      <button type="button" class="btn" id="lsReset">↺</button>
+      <div class="ls-bubble"><b id="lsCombo"></b><span id="lsText"></span></div>
+      <input type="file" id="lsFile" accept="image/*" style="display:none" />
+    </div>
+    <div class="ls-stage"><div id="lsBoard"></div></div>
+  </div>
+
+  <div class="footer-credit">
+    Powered by <span>Saleh saleh (ادمن الدوري الايطالي) And Remaz Al Ousta</span>
+  </div>
+
+  <!-- نافذة دليل الاختصارات -->
+  <div class="modal-backdrop" id="modalShortcuts">
+    <div class="modal">
+      <div class="modal-head">
+        <span>📖 دليل اختصارات الكمبيوتر الشامل</span>
+        <button type="button" class="btn" id="btnCloseShortcuts" style="padding:4px 10px;">إغلاق ✕</button>
+      </div>
+      <div class="modal-search">
+        <input type="text" id="searchShortcut" placeholder="ابحث عن اختصار أو وظيفة (مثل: نسخ، F2، حفظ، تشكيل)..." />
+      </div>
+      <div class="modal-body" id="modalList"></div>
+    </div>
+  </div>
+
+  <!-- نافذة الإعدادات -->
+  <div class="modal-backdrop" id="modalSettings">
+    <div class="modal">
+      <div class="modal-head">
+        <span>⚙️ إعدادات التطبيق</span>
+        <button type="button" class="btn" id="btnCloseSettings" style="padding:4px 10px;">إغلاق ✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-group">
+          <div class="setting-label">🎨 لون إضاءة النيون</div>
+          <div class="color-grid" id="colorGrid">
+            <div class="color-pill selected" data-theme="">🔵 أزرق</div>
+            <div class="color-pill" data-theme="theme-red">🔴 أحمر</div>
+            <div class="color-pill" data-theme="theme-yellow">🟡 أصفر</div>
+            <div class="color-pill" data-theme="theme-green">🟢 أخضر</div>
+            <div class="color-pill" data-theme="theme-purple">🟣 بنفسجي</div>
+            <div class="color-pill" data-theme="theme-pink">🌸 زهري</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; margin-top:8px;">
+            <label for="customNeon" style="font-size:13px; color:#cbd5e1;">🎨 أو اختر أي لون تريده:</label>
+            <input type="color" id="customNeon" value="#00f3ff" style="width:54px; height:36px; border:none; background:none; padding:0;" />
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">💬 فقاعة الشرح</div>
+          <button type="button" class="btn" id="btnToggleCharacter">👁️ إخفاء / إظهار فقاعة الشرح</button>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">🛠️ أدوات إضافية</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <button type="button" class="btn" id="btnSampleInSettings">📝 استعادة النص التجريبي</button>
+            <button type="button" class="btn" id="btnReplayLogo">🎬 إعادة عرض الشعار</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الاختبار التفاعلي (Quiz) -->
+  <div class="modal-backdrop" id="modalQuiz">
+    <div class="modal">
+      <div class="modal-head">
+        <span>🎯 اختبار الاختصارات (تصحيح فوري)</span>
+        <button type="button" class="btn" id="btnCloseQuiz" style="padding:4px 10px;">إغلاق ✕</button>
+      </div>
+      <div class="modal-body" id="quizBody">
+        <div class="quiz-meta">
+          <span id="quizProgress">السؤال 1 من 15</span>
+          <span id="quizScore">النتيجة: 0</span>
+        </div>
+        <div class="quiz-question" id="quizQuestion"></div>
+        <div id="quizInteraction"></div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+        <button type="button" class="splash-btn" id="btnNextQuestion" style="display:none; width:100%; margin-top:4px;">السؤال التالي ⬅️</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+
+    const editor = document.getElementById('editor');
+    const explainCombo = document.getElementById('explainCombo');
+    const explainText = document.getElementById('explainText');
+    const statusBadge = document.getElementById('statusBadge');
+    const splashScreen = document.getElementById('splashScreen');
+    const logoIntroOverlay = document.getElementById('logoIntroOverlay');
+    const exitOverlay = document.getElementById('exitOverlay');
+    const characterStage = document.getElementById('characterStage');
+
+
+    // تسلسل البداية: الواجهة الرسومية -> عرض الشعار وحركته -> تلاشي -> تحديد الجنس (أول مرة) أو الكيبورد
+    function playLogoIntro(afterCallback) {
+      logoIntroOverlay.classList.remove('fade-out', 'play', 'active');
+      void logoIntroOverlay.offsetWidth;
+      logoIntroOverlay.classList.add('active', 'play');
+
+      setTimeout(() => {
+        logoIntroOverlay.classList.add('fade-out');
+        setTimeout(() => {
+          logoIntroOverlay.classList.remove('active', 'play', 'fade-out');
+          if (afterCallback) afterCallback();
+        }, 650);
+      }, 2150);
+    }
+
+    document.getElementById('btnEnterApp').addEventListener('click', () => {
+      splashScreen.classList.add('hidden');
+      playLogoIntro(() => editor.focus());
+    });
+
+    document.getElementById('btnReopenApp').addEventListener('click', () => {
+      exitOverlay.classList.remove('show');
+      editor.focus();
+    });
+
+    const SAMPLE_TEXT = `Welcome to Neon PC Keyboard v3.0!
+Try pressing Ctrl + A to select all text.
+Press Ctrl + C to copy, Ctrl + V to paste, or Ctrl + Z to undo.
+Press Alt + F4 to exit the app!`;
+
+    editor.value = SAMPLE_TEXT;
+
+    let ctrlActive = false;
+    let shiftActive = false;
+    let altActive = false;
+    let winActive = false;
+    let capsActive = false;
+
+    let undoStack = [SAMPLE_TEXT];
+    let redoStack = [];
+    let internalClipboard = '';
+
+    const SHORTCUT_LIST = [
+      // مفاتيح الوظائف F1 - F12
+      { combo: 'F1', desc: 'تعليمات (Help): يفتح قائمة المساعدة والدعم في البرنامج.' },
+      { combo: 'F2', desc: 'تغيير اسم ملف محدد (Rename): أمر مفيد وسريع لإعادة تسمية الملف أو المجلد.' },
+      { combo: 'F3', desc: 'إدخال نص تلقائي / بحث سريع (AutoText / Search).' },
+      { combo: 'F4', desc: 'تكرار آخر عملية قمت بها في المستند.' },
+      { combo: 'F5', desc: 'الانتقال إلى (Go To) / تحديث الصفحة (Refresh).' },
+      { combo: 'F6', desc: 'التنقل بين عناصر النافذة أو شريط العنوان في المتصفح.' },
+      { combo: 'F7', desc: 'تدقيق إملائي ونحوي (Spell Check) للنص.' },
+      { combo: 'F8', desc: 'تعليم منطقة وتوسيع التحديد في المستند.' },
+      { combo: 'F9', desc: 'تدقيق وتحديث الحقول (Update Fields).' },
+      { combo: 'F10', desc: 'تحريك إطار لفتح النوافذ وتفعيل شريط القوائم.' },
+      { combo: 'F11', desc: 'وضع ملء الشاشة (Full Screen) وإخفاء الأشرطة.' },
+      { combo: 'F12', desc: 'حفظ باسم (Save As): حفظ نسخة جديدة من الملف باسم أو مكان مختلف.' },
+
+      // اختصارات Ctrl الأساسية والمتقدمة
+      { combo: 'Ctrl + A', desc: 'تحديد الكل للنص أو الكائنات دفعة واحدة.' },
+      { combo: 'Ctrl + C', desc: 'نسخ النص أو العنصر الذي تم تحديده.' },
+      { combo: 'Ctrl + V', desc: 'لصق النص أو العنصر المنسوخ.' },
+      { combo: 'Ctrl + X', desc: 'قص النص أو العنصر الذي تم تحديده لنقله.' },
+      { combo: 'Ctrl + Z', desc: 'تراجع: يمكنك التراجع عن أي أمر أو تعديل عملته.' },
+      { combo: 'Ctrl + Y', desc: 'تكرار آخر عملية / إعادة ما تراجعت عنه.' },
+      { combo: 'Ctrl + S', desc: 'حفظ العمل الذي قمت به بسرعة.' },
+      { combo: 'Ctrl + P', desc: 'طباعة: يعطي لبرنامج التصفح أو أي برنامج أمر بالطباعة.' },
+      { combo: 'Ctrl + O', desc: 'فتح ملف أو منطقة من أي برنامج.' },
+      { combo: 'Ctrl + N', desc: 'فتح ملف جديد أو نافذة جديدة.' },
+      { combo: 'Ctrl + W', desc: 'إغلاق أي نافذة أو تبويب مفتوح.' },
+      { combo: 'Ctrl + D', desc: 'حفظ الصفحة المعروضة إلى المفضلة (في المتصفح) أو فتح نافذة الخط (في وورد).' },
+      { combo: 'Ctrl + F', desc: 'بحث في البرنامج أو الصفحة عن كلمة محددة.' },
+      { combo: 'Ctrl + H', desc: 'استبدال كلمة أو نص بآخر داخل المستند.' },
+      { combo: 'Ctrl + B', desc: 'خط أسود عريض (Bold) أو ترتيب ملف المفضلة.' },
+      { combo: 'Ctrl + I', desc: 'خط مائل (Italic) للنص المحدد.' },
+      { combo: 'Ctrl + U', desc: 'وضع سطر تحت النص (Underline).' },
+      { combo: 'Ctrl + L', desc: 'بداية النص من الجانب الأيسر (محاذاة لليسار).' },
+      { combo: 'Ctrl + Q', desc: 'بداية النص من الجانب الأيمن / إزالة تنسيق الفقرة.' },
+      { combo: 'Ctrl + E', desc: 'توسيط النص في منتصف الصفحة.' },
+      { combo: 'Ctrl + J', desc: 'تسوية وضبط النص من الجانبين (Justify).' },
+      { combo: 'Ctrl + M', desc: 'تغيير المقاس الأعلى للفقرة (زيادة المسافة البادئة).' },
+      { combo: 'Ctrl + K', desc: 'تنسيق المستند / إدراج ارتباط تشعبي.' },
+      { combo: 'Ctrl + G', desc: 'الانتقال إلى صفحة أو سطر محدد.' },
+      { combo: 'Ctrl + 1', desc: 'جعل تباعد الأسطر مسافة مفردة.' },
+      { combo: 'Ctrl + 2', desc: 'جعل تباعد الأسطر مسافة مزدوجة.' },
+      { combo: 'Ctrl + 5', desc: 'جعل تباعد الأسطر مسافة سطر ونصف.' },
+      { combo: 'Ctrl + =', desc: 'تكبير وتصغير درجة واحدة (منخفض/مرتفع).' },
+      { combo: 'Ctrl + ]', desc: 'تكبير حجم النص (أو Ctrl + د بالعربية).' },
+      { combo: 'Ctrl + [', desc: 'تصغير حجم النص (أو Ctrl + ج بالعربية).' },
+      { combo: 'Ctrl + Enter', desc: 'ابتداء صفحة جديدة (فاصل صفحات).' },
+      { combo: 'Ctrl + Esc', desc: 'فتح قائمة المهام / قائمة ابدأ.' },
+      { combo: 'Ctrl + Home', desc: 'الانتقال إلى أول المستند فوراً.' },
+      { combo: 'Ctrl + End', desc: 'الانتقال إلى آخر ونهاية الملف فوراً.' },
+
+      // اختصارات Ctrl مع مفاتيح الوظائف F1-F12
+      { combo: 'Ctrl + F2', desc: 'معاينة الصفحة قبل الطباعة.' },
+      { combo: 'Ctrl + F4', desc: 'خروج وإغلاق الملف الحالي داخل البرنامج.' },
+      { combo: 'Ctrl + F5', desc: 'تصغير نافذة الملف أو تحديث إجباري.' },
+      { combo: 'Ctrl + F6', desc: 'الانتقال من ملف مفتوح إلى ملف آخر.' },
+      { combo: 'Ctrl + F9', desc: 'فتح قوسين جاهزين للحقول { }.' },
+
+      // اختصارات Alt
+      { combo: 'Alt + F4', desc: 'أمر مفيد يقوم بإغلاق النوافذ والبرامج فوراً (يخرج من الموقع).' },
+      { combo: 'Alt + Tab', desc: 'التنقل بين النوافذ المفتوحة واختيار النافذة المطلوبة.' },
+      { combo: 'Alt + Esc', desc: 'التنقل من نافذة إلى نافذة حسب ترتيب فتحها.' },
+      { combo: 'Alt + Enter', desc: 'تكرار آخر عملية أو عرض خصائص العنصر.' },
+      { combo: 'Alt + Shift', desc: 'تحويل لغة الكتابة بين العربية والإنجليزية (يمين للعربي / يسار للإنجليزي).' },
+      { combo: 'Alt + S', desc: 'فتح قائمة تنسيق.' },
+      { combo: 'Alt + J', desc: 'فتح قائمة تعليمات.' },
+      { combo: 'Alt + [', desc: 'فتح قائمة جدول.' },
+      { combo: 'Alt + ]', desc: 'فتح قائمة أدوات.' },
+      { combo: 'Alt + U', desc: 'فتح قائمة عرض.' },
+      { combo: 'Alt + P', desc: 'فتح قائمة تحرير.' },
+      { combo: 'Alt + L', desc: 'فتح قائمة ملف.' },
+      { combo: "Alt + '", desc: 'فتح قائمة إطار.' },
+      { combo: 'Alt + Q', desc: 'تعديل مسطرة المستند.' },
+
+      // اختصارات Ctrl + Shift و Ctrl + Alt
+      { combo: 'Ctrl + Shift', desc: 'تحويل اتجاه الكتابة والمؤشر (يمين للعربية / يسار للإنجليزية).' },
+      { combo: 'Ctrl + Shift + P', desc: 'تغيير حجم الخط.' },
+      { combo: 'Ctrl + Shift + S', desc: 'تغيير نمط النص (Style).' },
+      { combo: 'Ctrl + Shift + L', desc: 'وضع نقطة تعداد عند بداية النص.' },
+      { combo: 'Ctrl + Alt + =', desc: 'تخصيص الاختصارات والأوامر.' },
+      { combo: 'Ctrl + Alt + E', desc: 'إدراج حواشي سفلية بترقيم روماني.' },
+      { combo: 'Ctrl + Alt + R', desc: 'وضع علامة التجارية المسجلة ®.' },
+      { combo: 'Ctrl + Alt + T', desc: 'وضع علامة التجارية ™.' },
+      { combo: 'Ctrl + Alt + C', desc: 'وضع علامة حقوق النشر ©.' },
+      { combo: 'Ctrl + Alt + I', desc: 'معاينة الصفحة قبل الطباعة.' },
+      { combo: 'Ctrl + Alt + F1', desc: 'عرض معلومات النظام.' },
+      { combo: 'Ctrl + Alt + F2', desc: 'فتح الدلائل والمجلدات.' },
+
+      // اختصارات Shift
+      { combo: 'Shift + F1', desc: 'عرض معلومات عن نوع التنسيق.' },
+      { combo: 'Shift + F5', desc: 'الرجوع إلى الموضع الذي انتهيت منه عند إغلاق الملف.' },
+      { combo: 'Shift + F7', desc: 'فتح قاموس المرادفات.' },
+      { combo: 'Shift + F10', desc: 'تعداد نقطي ورقمي / قائمة الزر الأيمن.' },
+      { combo: 'Shift + F12', desc: 'حفظ الملف بسرعة.' },
+      { combo: 'Shift + E', desc: 'تشكيل الضمة ( ُ ) في الكتابة العربية.' },
+      { combo: 'Shift + X', desc: 'تشكيل السكون ( ْ ) في الكتابة العربية.' },
+      { combo: 'Shift + Q', desc: 'تشكيل الفتحة ( َ ) في الكتابة العربية.' },
+      { combo: 'Shift + Z', desc: 'المدة ( آ ) في الكتابة العربية.' },
+      { combo: 'Shift + W', desc: 'تنوين فتح ( ً ) في الكتابة العربية.' },
+      { combo: 'Shift + S', desc: 'تنوين كسر ( ٍ ) في الكتابة العربية.' },
+      { combo: 'Shift + R', desc: 'تنوين ضم ( ٌ ) في الكتابة العربية.' },
+      { combo: 'Shift + T', desc: 'كتابة ( لإ ) في الكتابة العربية.' },
+      { combo: 'Shift + G', desc: 'كتابة ( لأ ) في الكتابة العربية.' },
+      { combo: 'Shift + B', desc: 'كتابة ( لآ ) في الكتابة العربية.' },
+      { combo: 'Shift + H', desc: 'كتابة ألف بهمزة فوق ( أ ).' },
+      { combo: 'Shift + Y', desc: 'كتابة ألف بهمزة تحت ( إ ).' },
+      { combo: 'Shift + N', desc: 'كتابة ألف مدة ( آ ).' },
+      { combo: 'Shift + J', desc: 'تمديد الحرف ( ـ ) في الكتابة العربية.' },
+      { combo: 'Shift + U', desc: 'كتابة فاصلة معكوسة ( ، ).' },
+      { combo: 'Shift + V', desc: 'كتابة قوس مفتوح ( ( ).' },
+      { combo: 'Shift + C', desc: 'كتابة قوس مغلق ( ) ).' },
+      { combo: 'Shift + F', desc: 'كتابة قوس مربع ( ] ).' },
+      { combo: 'Shift + D', desc: 'كتابة قوس مربع ( [ ).' },
+
+      // اختصارات Win
+      { combo: 'Win + D', desc: 'إظهار سطح المكتب وتصغير كل النوافذ.' },
+      { combo: 'Win + E', desc: 'فتح مستكشف الملفات (جهاز الكمبيوتر).' },
+      { combo: 'Win + L', desc: 'قفل شاشة الكمبيوتر فوراً.' }
+    ];
+
+    const DOC_MAP = {};
+    SHORTCUT_LIST.forEach(item => {
+      const normalized = item.combo.toUpperCase().replace(/\s+/g, '');
+      DOC_MAP[normalized] = item.desc;
+    });
+
+    const modalList = document.getElementById('modalList');
+    const searchInput = document.getElementById('searchShortcut');
+
+    function renderShortcutsModal(filter = '') {
+      modalList.innerHTML = '';
+      const q = filter.trim().toLowerCase();
+      SHORTCUT_LIST.forEach(item => {
+        if (!q || item.combo.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q)) {
+          const div = document.createElement('div');
+          div.className = 'shortcut-item';
+          div.innerHTML = `<div>${item.desc}</div><div class="shortcut-code">${item.combo}</div>`;
+          modalList.appendChild(div);
+        }
+      });
+    }
+    renderShortcutsModal();
+    searchInput.addEventListener('input', (e) => renderShortcutsModal(e.target.value));
+
+    function setExplanation(comboTitle, description) {
+      explainCombo.textContent = comboTitle;
+      explainText.textContent = description;
+      statusBadge.textContent = comboTitle;
+    }
+
+    function saveHistory() {
+      if (undoStack[undoStack.length - 1] !== editor.value) {
+        undoStack.push(editor.value);
+        if (undoStack.length > 40) undoStack.shift();
+        redoStack = [];
+      }
+    }
+
+    function updateModifierUI() {
+      document.getElementById('keyCtrl').classList.toggle('active-mod', ctrlActive);
+      document.getElementById('keyShift').classList.toggle('active-mod', shiftActive);
+      document.getElementById('keyAlt').classList.toggle('active-mod', altActive);
+      document.getElementById('keyWin').classList.toggle('active-mod', winActive);
+      document.getElementById('keyCaps').classList.toggle('active-mod', capsActive);
+    }
+
+    function clearOneShotModifiers() {
+      ctrlActive = false;
+      shiftActive = false;
+      altActive = false;
+      winActive = false;
+      updateModifierUI();
+    }
+
+    function insertAtCursor(str) {
+      saveHistory();
+      const start = editor.selectionStart;
+      const end = editor.selectionEnd;
+      const val = editor.value;
+      editor.value = val.slice(0, start) + str + val.slice(end);
+      editor.selectionStart = editor.selectionEnd = start + str.length;
+      saveHistory();
+    }
+
+    function triggerExitSite() {
+      setExplanation('🚪 Alt + F4', 'أمر مفيد يقوم بإغلاق النوافذ والبرامج فوراً (تم الخروج من الموقع).');
+      clearOneShotModifiers();
+      try { window.close(); } catch (e) {}
+      exitOverlay.classList.add('show');
+    }
+
+    function handleKeyPress(key, shiftChar) {
+      editor.focus();
+
+      if (key === 'Ctrl') {
+        if (shiftActive && !ctrlActive && !altActive) {
+          ctrlActive = true;
+          updateModifierUI();
+          setExplanation('⚡ Ctrl + Shift', DOC_MAP['CTRL+SHIFT']);
+          return;
+        }
+        ctrlActive = !ctrlActive;
+        updateModifierUI();
+        if (ctrlActive) {
+          setExplanation('Ctrl (مفعّل الآن)', 'مفتاح التحكم: اضغط الآن على أي حرف أو مفتاح F1-F12 لمعرفة وظيفته.');
+        }
+        return;
+      }
+
+      if (key === 'Shift') {
+        if (ctrlActive && !shiftActive && !altActive) {
+          shiftActive = true;
+          updateModifierUI();
+          setExplanation('⚡ Ctrl + Shift', DOC_MAP['CTRL+SHIFT']);
+          return;
+        }
+        if (altActive && !shiftActive && !ctrlActive) {
+          shiftActive = true;
+          updateModifierUI();
+          setExplanation('⚡ Alt + Shift', DOC_MAP['ALT+SHIFT']);
+          return;
+        }
+        shiftActive = !shiftActive;
+        updateModifierUI();
+        if (shiftActive) {
+          setExplanation('Shift (مفعّل الآن)', 'مفتاح العالي: يُستخدم لكتابة الحروف الكبيرة والتشكيل العربي أو مع مفاتيح F1-F12.');
+        }
+        return;
+      }
+
+      if (key === 'Alt') {
+        if (shiftActive && !altActive && !ctrlActive) {
+          altActive = true;
+          updateModifierUI();
+          setExplanation('⚡ Alt + Shift', DOC_MAP['ALT+SHIFT']);
+          return;
+        }
+        altActive = !altActive;
+        updateModifierUI();
+        if (altActive) {
+          setExplanation('Alt (مفعّل الآن)', 'مفتاح التبديل: جرّب Alt + F4 للخروج من الموقع، أو Alt + Tab للتبديل بين النوافذ.');
+        }
+        return;
+      }
+
+      if (key === 'Win') {
+        winActive = !winActive;
+        updateModifierUI();
+        if (winActive) {
+          setExplanation('Win ⊞ (مفعّل الآن)', 'مفتاح ويندوز: جرّب Win + D لإظهار سطح المكتب أو Win + E لفتح الملفات.');
+        }
+        return;
+      }
+
+      if (key === 'Caps') {
+        capsActive = !capsActive;
+        updateModifierUI();
+        setExplanation('Caps Lock', 'قفل الحروف الكبيرة: يحوّل الكتابة الإنجليزية إلى أحرف كبيرة باستمرار.');
+        return;
+      }
+
+      const upper = key.toUpperCase();
+
+      if (altActive && !ctrlActive && !winActive && upper === 'F4') {
+        triggerExitSite();
+        return;
+      }
+
+      if (/^F([1-9]|1[0-2])$/.test(upper) && !ctrlActive && !altActive && !winActive && !shiftActive) {
+        const doc = DOC_MAP[upper] || `مفتاح الوظيفة ${upper}`;
+        setExplanation(`⚡ ${upper}`, doc);
+        return;
+      }
+
+      const isFnKey = /^F([1-9]|1[0-2])$/.test(upper);
+      if (ctrlActive || altActive || winActive || (shiftActive && (isFnKey || key.startsWith('Arrow') || key === 'Enter'))) {
+        let parts = [];
+        if (ctrlActive) parts.push('CTRL');
+        if (winActive) parts.push('WIN');
+        if (altActive) parts.push('ALT');
+        if (shiftActive) parts.push('SHIFT');
+        parts.push(upper);
+
+        const normKey = parts.join('');
+        const displayCombo = parts.map(p => p.charAt(0) + p.slice(1).toLowerCase()).join(' + ');
+        const doc = DOC_MAP[normKey] || `الاختصار (${displayCombo}): اختصار خاص بالنظام أو برامج تحرير النصوص.`;
+        setExplanation(`⚡ ${displayCombo}`, doc);
+
+        if (ctrlActive && !altActive && !winActive && !shiftActive) {
+          const start = editor.selectionStart;
+          const end = editor.selectionEnd;
+          const val = editor.value;
+
+          if (upper === 'A') {
+            editor.setSelectionRange(0, val.length);
+          } else if (upper === 'C') {
+            const selected = val.slice(start, end) || val;
+            internalClipboard = selected;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(selected).catch(() => {});
+            }
+          } else if (upper === 'X') {
+            if (start !== end) {
+              saveHistory();
+              internalClipboard = val.slice(start, end);
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(internalClipboard).catch(() => {});
+              }
+              editor.value = val.slice(0, start) + val.slice(end);
+              editor.setSelectionRange(start, start);
+              saveHistory();
+            }
+          } else if (upper === 'V') {
+            if (internalClipboard) {
+              insertAtCursor(internalClipboard);
+            } else if (navigator.clipboard && navigator.clipboard.readText) {
+              navigator.clipboard.readText().then(txt => {
+                if (txt) insertAtCursor(txt);
+              }).catch(() => {});
+            }
+          } else if (upper === 'Z') {
+            if (undoStack.length > 1) {
+              const current = undoStack.pop();
+              redoStack.push(current);
+              editor.value = undoStack[undoStack.length - 1];
+            }
+          } else if (upper === 'Y') {
+            if (redoStack.length > 0) {
+              const next = redoStack.pop();
+              undoStack.push(next);
+              editor.value = next;
+            }
+          } else if (upper === 'BACKSPACE') {
+            saveHistory();
+            const before = val.slice(0, start).replace(/\S+\s*$/, '');
+            editor.value = before + val.slice(end);
+            editor.setSelectionRange(before.length, before.length);
+            saveHistory();
+          } else if (upper === 'DELETE') {
+            saveHistory();
+            const after = val.slice(end).replace(/^\s*\S+/, '');
+            editor.value = val.slice(0, start) + after;
+            editor.setSelectionRange(start, start);
+            saveHistory();
+          } else if (upper === 'ARROWLEFT') {
+            const before = val.slice(0, start).replace(/\S+\s*$/, '');
+            editor.setSelectionRange(before.length, before.length);
+          } else if (upper === 'ARROWRIGHT') {
+            const match = val.slice(start).match(/^\s*\S+/);
+            const jump = match ? start + match[0].length : val.length;
+            editor.setSelectionRange(jump, jump);
+          }
+        } else if (shiftActive && !ctrlActive && !altActive) {
+          const start = editor.selectionStart;
+          const end = editor.selectionEnd;
+          if (upper === 'ARROWLEFT') {
+            editor.setSelectionRange(Math.max(0, start - 1), end);
+          } else if (upper === 'ARROWRIGHT') {
+            editor.setSelectionRange(start, Math.min(editor.value.length, end + 1));
+          }
+        }
+
+        clearOneShotModifiers();
+        return;
+      }
+
+      if (key === 'Esc') {
+        setExplanation('Esc', 'مفتاح الهروب (Escape): لإلغاء الأمر الحالي أو إغلاق القوائم.');
+        editor.setSelectionRange(editor.selectionEnd, editor.selectionEnd);
+        clearOneShotModifiers();
+        return;
+      }
+
+      if (key === 'Tab') {
+        setExplanation('Tab', 'مفتاح الجدولة (Tab): يضيف مسافة بادئة منظمة أو ينقلك بين الحقول.');
+        insertAtCursor('    ');
+        clearOneShotModifiers();
+        return;
+      }
+
+      if (key === 'Enter') {
+        setExplanation('Enter', 'مفتاح الإدخال (Enter): ينقلك إلى سطر جديد أو يؤكد تنفيذ الأمر.');
+        insertAtCursor('\n');
+        clearOneShotModifiers();
+        return;
+      }
+
+      if (key === 'Backspace') {
+        setExplanation('Backspace ⌫', 'مفتاح المسح للخلف: يحذف الحرف الذي يسبق المؤشر.');
+        saveHistory();
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+        const val = editor.value;
+        if (start !== end) {
+          editor.value = val.slice(0, start) + val.slice(end);
+          editor.setSelectionRange(start, start);
+        } else if (start > 0) {
+          editor.value = val.slice(0, start - 1) + val.slice(end);
+          editor.setSelectionRange(start - 1, start - 1);
+        }
+        saveHistory();
+        clearOneShotModifiers();
+        return;
+      }
+
+      if (key === 'Delete') {
+        setExplanation('Delete (Del)', 'مفتاح الحذف: يحذف الحرف الذي يلي المؤشر.');
+        saveHistory();
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+        const val = editor.value;
+        if (start !== end) {
+          editor.value = val.slice(0, start) + val.slice(end);
+          editor.setSelectionRange(start, start);
+        } else if (end < val.length) {
+          editor.value = val.slice(0, start) + val.slice(end + 1);
+          editor.setSelectionRange(start, start);
+        }
+        saveHistory();
+        clearOneShotModifiers();
+        return;
+      }
+
+      if (key === 'ArrowLeft') {
+        const pos = Math.max(0, editor.selectionStart - 1);
+        editor.setSelectionRange(pos, pos);
+        setExplanation('◀ السهم الأيسر', 'يحرك مؤشر الكتابة خانة واحدة إلى اليسار.');
+        return;
+      }
+
+      if (key === 'ArrowRight') {
+        const pos = Math.min(editor.value.length, editor.selectionEnd + 1);
+        editor.setSelectionRange(pos, pos);
+        setExplanation('▶ السهم الأيمن', 'يحرك مؤشر الكتابة خانة واحدة إلى اليمين.');
+        return;
+      }
+
+      if (key === 'ArrowUp' || key === 'ArrowDown') {
+        setExplanation(key === 'ArrowUp' ? '▲ السهم العلوي' : '▼ السهم السفلي', 'يُستخدم للتنقل للأعلى والأسفل.');
+        return;
+      }
+
+      if (shiftActive && DOC_MAP['SHIFT+' + upper]) {
+        setExplanation(`⚡ Shift + ${upper}`, DOC_MAP['SHIFT+' + upper]);
+      }
+
+      let outChar = key;
+      if (key.length === 1 && /[A-Z]/.test(key)) {
+        const isUpper = shiftActive !== capsActive;
+        outChar = isUpper ? key.toUpperCase() : key.toLowerCase();
+      } else if (shiftActive && shiftChar) {
+        outChar = shiftChar;
+      }
+
+      insertAtCursor(outChar);
+      if (shiftActive) {
+        shiftActive = false;
+        updateModifierUI();
+      }
+    }
+
+    document.querySelectorAll('.key').forEach(btn => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        btn.classList.add('pressed');
+        setTimeout(() => btn.classList.remove('pressed'), 120);
+        handleKeyPress(btn.dataset.key, btn.dataset.shift);
+      });
+    });
+
+    document.getElementById('btnClear').addEventListener('click', () => {
+      saveHistory();
+      editor.value = '';
+      editor.focus();
+      saveHistory();
+      setExplanation('🗑️ مسح المحرر', 'تم مسح جميع النصوص من المحرر بالكامل.');
+    });
+
+    // نافذة الاختصارات
+    const modalShortcuts = document.getElementById('modalShortcuts');
+    document.getElementById('btnShortcuts').addEventListener('click', () => {
+      modalShortcuts.classList.add('open');
+      searchInput.focus();
+    });
+    document.getElementById('btnCloseShortcuts').addEventListener('click', () => {
+      modalShortcuts.classList.remove('open');
+    });
+    modalShortcuts.addEventListener('click', (e) => {
+      if (e.target === modalShortcuts) modalShortcuts.classList.remove('open');
+    });
+
+    // نافذة الإعدادات
+    const modalSettings = document.getElementById('modalSettings');
+    document.getElementById('btnSettings').addEventListener('click', () => {
+      modalSettings.classList.add('open');
+    });
+    document.getElementById('btnCloseSettings').addEventListener('click', () => {
+      modalSettings.classList.remove('open');
+    });
+    modalSettings.addEventListener('click', (e) => {
+      if (e.target === modalSettings) modalSettings.classList.remove('open');
+    });
+
+    const themeNames = {
+      '': 'النيون الأزرق 🔵',
+      'theme-red': 'النيون الأحمر 🔴',
+      'theme-yellow': 'النيون الأصفر 🟡',
+      'theme-green': 'النيون الأخضر 🟢',
+      'theme-purple': 'النيون البنفسجي 🟣',
+      'theme-pink': 'النيون الزهري 🌸'
+    };
+
+    document.querySelectorAll('.color-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.color-pill').forEach(p => p.classList.remove('selected'));
+        pill.classList.add('selected');
+        const t = pill.dataset.theme;
+        clearCustomNeon();
+        document.body.className = t;
+        try { localStorage.setItem('neon_kb_color', JSON.stringify({ theme: t })); } catch (_) {}
+        setExplanation('🎨 تغيير لون النيون', `تم التبديل إلى: ${themeNames[t]}`);
+      });
+    });
+
+
+    // لون نيون مخصص + حفظ الاختيار
+    function hexToRgba(hex, a) {
+      const n = parseInt(hex.slice(1), 16);
+      return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+    }
+    function applyCustomNeon(hex) {
+      const st = document.body.style;
+      st.setProperty('--neon', hex);
+      st.setProperty('--neon-soft', hexToRgba(hex, 0.18));
+      st.setProperty('--neon-glow', hexToRgba(hex, 0.62));
+    }
+    function clearCustomNeon() {
+      ['--neon', '--neon-soft', '--neon-glow'].forEach(p => document.body.style.removeProperty(p));
+    }
+    const customNeonInput = document.getElementById('customNeon');
+    customNeonInput.addEventListener('input', () => {
+      document.querySelectorAll('.color-pill').forEach(p => p.classList.remove('selected'));
+      document.body.className = '';
+      applyCustomNeon(customNeonInput.value);
+      try { localStorage.setItem('neon_kb_color', JSON.stringify({ custom: customNeonInput.value })); } catch (_) {}
+      setExplanation('🎨 تغيير لون النيون', 'تم تطبيق اللون الذي اخترته.');
+    });
+    try {
+      const sc = JSON.parse(localStorage.getItem('neon_kb_color') || 'null');
+      if (sc && sc.custom) { customNeonInput.value = sc.custom; applyCustomNeon(sc.custom);
+        document.querySelectorAll('.color-pill').forEach(p => p.classList.remove('selected'));
+      } else if (sc && typeof sc.theme === 'string') {
+        document.body.className = sc.theme;
+        document.querySelectorAll('.color-pill').forEach(p => p.classList.toggle('selected', p.dataset.theme === sc.theme));
+      }
+    } catch (_) {}
+
+    document.getElementById('btnToggleCharacter').addEventListener('click', () => {
+      characterStage.classList.toggle('hidden');
+      modalSettings.classList.remove('open');
+    });
+
+    document.getElementById('btnSampleInSettings').addEventListener('click', () => {
+      saveHistory();
+      editor.value = SAMPLE_TEXT;
+      saveHistory();
+      modalSettings.classList.remove('open');
+      setExplanation('📝 نص تجريبي', 'تمت استعادة النص التجريبي للتدريب.');
+    });
+
+    document.getElementById('btnReplayLogo').addEventListener('click', () => {
+      modalSettings.classList.remove('open');
+      playLogoIntro(() => editor.focus());
+    });
+
+    // ==========================================
+    // نظام الاختبار التفاعلي (Quiz) العشوائي والتصحيح الفوري
+    // ==========================================
+    const QUIZ_BANK = [
+      {
+        type: 'mcq',
+        q: 'ما هو الاختصار المسؤول عن تحديد النص بالكامل دفعة واحدة؟',
+        options: ['Ctrl + A', 'Ctrl + S', 'Ctrl + Z', 'Alt + F4'],
+        answer: 'Ctrl + A',
+        explain: 'Ctrl + A (Select All) يقوم بتحديد كافة النصوص والعناصر.'
+      },
+      {
+        type: 'mcq',
+        q: 'أي مفتاح وظيفي يُستخدم لتغيير اسم ملف أو مجلد محدد بسرعة؟',
+        options: ['F2', 'F1', 'F5', 'F11'],
+        answer: 'F2',
+        explain: 'المفتاح F2 مخصص لإعادة التسمية (Rename) في نظام ويندوز.'
+      },
+      {
+        type: 'mcq',
+        q: 'ماذا يفعل الاختصار Alt + F4 في نظام ويندوز؟',
+        options: ['إغلاق النافذة أو البرنامج فوراً', 'نسخ النص المحدد', 'تحديث الصفحة', 'فتح قائمة المساعدة'],
+        answer: 'إغلاق النافذة أو البرنامج فوراً',
+        explain: 'Alt + F4 يُغلق البرنامج أو النافذة النشطة فوراً.'
+      },
+      {
+        type: 'mcq',
+        q: 'ما وظيفة الاختصار Ctrl + Z؟',
+        options: ['التراجع عن آخر عملية قمت بها', 'لصق النص المنسوخ', 'حفظ الملف باسم جديد', 'توسيط النص'],
+        answer: 'التراجع عن آخر عملية قمت بها',
+        explain: 'Ctrl + Z (Undo) يتراجع عن آخر تعديل قمت به.'
+      },
+      {
+        type: 'mcq',
+        q: 'أي اختصار يُستخدم لتحويل لغة الكتابة بين العربية والإنجليزية؟',
+        options: ['Alt + Shift', 'Ctrl + P', 'Win + D', 'F7'],
+        answer: 'Alt + Shift',
+        explain: 'Alt + Shift يبدّل لغة لوحة المفاتيح بين العربية والإنجليزية.'
+      },
+      {
+        type: 'mcq',
+        q: 'ما هو الاختصار المسؤول عن فتح نافذة البحث عن كلمة داخل المستند؟',
+        options: ['Ctrl + F', 'Ctrl + H', 'Ctrl + N', 'Ctrl + W'],
+        answer: 'Ctrl + F',
+        explain: 'Ctrl + F (Find) يفتح مربع البحث السريع.'
+      },
+      {
+        type: 'mcq',
+        q: 'أي مفتاح يُستخدم لتفعيل وضع ملء الشاشة (Full Screen)؟',
+        options: ['F11', 'F4', 'F8', 'F9'],
+        answer: 'F11',
+        explain: 'F11 يوسّع النافذة لملء الشاشة ويخفي الأشرطة العلوية.'
+      },
+      {
+        type: 'blank',
+        q: 'أكمل الفراغ: لنسخ النص المحدد نستخدم الاختصار Ctrl + ___',
+        answers: ['c'],
+        displayAnswer: 'Ctrl + C',
+        explain: 'Ctrl + C (Copy) ينسخ النص أو العنصر المحدد إلى الحافظة.'
+      },
+      {
+        type: 'blank',
+        q: 'أكمل الفراغ: للصق النص المنسوخ نستخدم الاختصار Ctrl + ___',
+        answers: ['v'],
+        displayAnswer: 'Ctrl + V',
+        explain: 'Ctrl + V (Paste) يلصق المحتوى المنسوخ في مكان المؤشر.'
+      },
+      {
+        type: 'blank',
+        q: 'أكمل الفراغ: لحفظ العمل بسرعة في أي برنامج نضغط Ctrl + ___',
+        answers: ['s'],
+        displayAnswer: 'Ctrl + S',
+        explain: 'Ctrl + S (Save) يحفظ التعديلات فوراً.'
+      },
+      {
+        type: 'blank',
+        q: 'أكمل الفراغ: لقص النص المحدد ونقله نستخدم الاختصار Ctrl + ___',
+        answers: ['x'],
+        displayAnswer: 'Ctrl + X',
+        explain: 'Ctrl + X (Cut) يقص العنصر المحدد لنقله إلى مكان آخر.'
+      },
+      {
+        type: 'blank',
+        q: 'أكمل الفراغ: لإظهار سطح المكتب وتصغير جميع النوافذ نضغط Win + ___',
+        answers: ['d'],
+        displayAnswer: 'Win + D',
+        explain: 'Win + D (Desktop) يعرض سطح المكتب مباشرة.'
+      },
+      {
+        type: 'blank',
+        q: 'أكمل الفراغ: لفتح مستكشف الملفات (جهاز الكمبيوتر) نضغط Win + ___',
+        answers: ['e'],
+        displayAnswer: 'Win + E',
+        explain: 'Win + E (Explorer) يفتح نافذة الملفات مباشرة.'
+      },
+      {
+        type: 'blank',
+        q: 'أكمل الفراغ: المفتاح الوظيفي المسؤول عن التدقيق الإملائي والنحوي هو ___',
+        answers: ['f7'],
+        displayAnswer: 'F7',
+        explain: 'المفتاح F7 يفحص الأخطاء الإملائية والنحوية في المستند.'
+      },
+      {
+        type: 'mcq',
+        q: "ما وظيفة الاختصار Ctrl + Y؟",
+        options: ["إعادة ما تم التراجع عنه (Redo)", "نسخ النص", "حفظ الملف", "إغلاق النافذة"],
+        answer: "إعادة ما تم التراجع عنه (Redo)",
+        explain: "Ctrl + Y يعيد تنفيذ الخطوة التي تراجعت عنها بـ Ctrl + Z."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يفتح نافذة الطباعة؟",
+        options: ["Ctrl + P", "Ctrl + O", "Ctrl + N", "Ctrl + L"],
+        answer: "Ctrl + P",
+        explain: "Ctrl + P (Print) يفتح نافذة الطباعة."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار ينشئ ملفاً أو نافذة جديدة؟",
+        options: ["Ctrl + N", "Ctrl + W", "Ctrl + Q", "Ctrl + H"],
+        answer: "Ctrl + N",
+        explain: "Ctrl + N (New) ينشئ مستنداً أو نافذة جديدة."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يغلق التبويب الحالي في المتصفح؟",
+        options: ["Ctrl + W", "Ctrl + T", "Ctrl + R", "Ctrl + D"],
+        answer: "Ctrl + W",
+        explain: "Ctrl + W يغلق التبويب (Tab) الحالي."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يفتح تبويباً جديداً في المتصفح؟",
+        options: ["Ctrl + T", "Ctrl + W", "Ctrl + Shift + N", "Ctrl + L"],
+        answer: "Ctrl + T",
+        explain: "Ctrl + T يفتح تبويباً جديداً."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يفتح مدير المهام (Task Manager) مباشرة؟",
+        options: ["Ctrl + Shift + Esc", "Ctrl + Alt + Z", "Win + T", "Alt + Esc"],
+        answer: "Ctrl + Shift + Esc",
+        explain: "Ctrl + Shift + Esc يفتح مدير المهام فوراً."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يقفل شاشة الكمبيوتر؟",
+        options: ["Win + L", "Win + D", "Win + K", "Win + P"],
+        answer: "Win + L",
+        explain: "Win + L (Lock) يقفل الجهاز ويطلب كلمة المرور."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يلتقط جزءاً محدداً من الشاشة؟",
+        options: ["Win + Shift + S", "Win + D", "Ctrl + Shift + P", "Alt + Print"],
+        answer: "Win + Shift + S",
+        explain: "Win + Shift + S يفتح أداة القص لتحديد جزء من الشاشة."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار ينقلك بين النوافذ المفتوحة؟",
+        options: ["Alt + Tab", "Ctrl + Tab", "Win + Tab", "Shift + Tab"],
+        answer: "Alt + Tab",
+        explain: "Alt + Tab يبدل بسرعة بين البرامج المفتوحة."
+      },
+      {
+        type: 'mcq',
+        q: "أي مفتاح يقوم بتحديث الصفحة (Refresh)؟",
+        options: ["F5", "F2", "F7", "F10"],
+        answer: "F5",
+        explain: "المفتاح F5 يحدّث الصفحة أو النافذة."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار ينقل المؤشر إلى بداية المستند؟",
+        options: ["Ctrl + Home", "Ctrl + End", "Alt + Home", "Shift + Home"],
+        answer: "Ctrl + Home",
+        explain: "Ctrl + Home ينقلك إلى أول المستند."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار ينقل المؤشر إلى نهاية المستند؟",
+        options: ["Ctrl + End", "Ctrl + Home", "Alt + End", "Shift + End"],
+        answer: "Ctrl + End",
+        explain: "Ctrl + End ينقلك إلى آخر المستند."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يجعل النص المحدد عريضاً (Bold)؟",
+        options: ["Ctrl + B", "Ctrl + I", "Ctrl + U", "Ctrl + K"],
+        answer: "Ctrl + B",
+        explain: "Ctrl + B (Bold) يعرّض النص."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يجعل النص مائلاً (Italic)؟",
+        options: ["Ctrl + I", "Ctrl + B", "Ctrl + U", "Ctrl + L"],
+        answer: "Ctrl + I",
+        explain: "Ctrl + I (Italic) يجعل النص مائلاً."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يضع خطاً تحت النص (Underline)؟",
+        options: ["Ctrl + U", "Ctrl + B", "Ctrl + I", "Ctrl + T"],
+        answer: "Ctrl + U",
+        explain: "Ctrl + U (Underline) يضع خطاً تحت النص."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يفتح ملفاً موجوداً؟",
+        options: ["Ctrl + O", "Ctrl + N", "Ctrl + S", "Ctrl + P"],
+        answer: "Ctrl + O",
+        explain: "Ctrl + O (Open) يفتح نافذة اختيار ملف."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يفتح نافذة تصفح خاصة (Incognito) في كروم؟",
+        options: ["Ctrl + Shift + N", "Ctrl + Shift + T", "Ctrl + N", "Ctrl + P"],
+        answer: "Ctrl + Shift + N",
+        explain: "Ctrl + Shift + N يفتح نافذة التصفح الخفي."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يفتح نافذة التشغيل (Run)؟",
+        options: ["Win + R", "Win + E", "Win + I", "Win + S"],
+        answer: "Win + R",
+        explain: "Win + R (Run) يفتح نافذة التشغيل لكتابة الأوامر."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يفتح إعدادات ويندوز (Settings)؟",
+        options: ["Win + I", "Win + R", "Win + X", "Win + A"],
+        answer: "Win + I",
+        explain: "Win + I يفتح تطبيق الإعدادات."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يفتح سجل الحافظة (Clipboard History)؟",
+        options: ["Win + V", "Win + C", "Ctrl + Shift + V", "Alt + V"],
+        answer: "Win + V",
+        explain: "Win + V يعرض كل ما نسخته مؤخراً."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يمسح كلمة كاملة قبل المؤشر؟",
+        options: ["Ctrl + Backspace", "Ctrl + Delete", "Alt + Backspace", "Shift + Backspace"],
+        answer: "Ctrl + Backspace",
+        explain: "Ctrl + Backspace يمسح الكلمة السابقة دفعة واحدة."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار ينقلك إلى التبويب التالي في المتصفح؟",
+        options: ["Ctrl + Tab", "Alt + Tab", "Win + Tab", "Shift + Tab"],
+        answer: "Ctrl + Tab",
+        explain: "Ctrl + Tab ينتقل إلى التبويب التالي."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يكبّر محتوى الصفحة (Zoom In)؟",
+        options: ["Ctrl + +", "Ctrl + -", "Ctrl + 0", "Alt + +"],
+        answer: "Ctrl + +",
+        explain: "Ctrl + (+) يكبّر الصفحة."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يعيد حجم الصفحة إلى الوضع الطبيعي 100%؟",
+        options: ["Ctrl + 0", "Ctrl + 1", "Ctrl + 9", "Ctrl + ."],
+        answer: "Ctrl + 0",
+        explain: "Ctrl + 0 يعيد التكبير إلى 100%."
+      },
+      {
+        type: 'mcq',
+        q: "أي مفتاح يفتح أدوات المطور في المتصفح؟",
+        options: ["F12", "F1", "F3", "F9"],
+        answer: "F12",
+        explain: "المفتاح F12 يفتح أدوات المطور (DevTools)."
+      },
+      {
+        type: 'mcq',
+        q: "أي مفتاح يفتح المساعدة (Help) في أغلب البرامج؟",
+        options: ["F1", "F2", "F4", "F8"],
+        answer: "F1",
+        explain: "المفتاح F1 يفتح نافذة المساعدة."
+      },
+      {
+        type: 'mcq',
+        q: "ماذا يفعل Shift + Delete على ملف محدد؟",
+        options: ["يحذفه نهائياً دون سلة المحذوفات", "ينسخه", "يعيد تسميته", "يخفيه"],
+        answer: "يحذفه نهائياً دون سلة المحذوفات",
+        explain: "Shift + Delete يحذف الملف نهائياً دون المرور بسلة المحذوفات."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يضيف الصفحة الحالية إلى المفضلة (Bookmark)؟",
+        options: ["Ctrl + D", "Ctrl + B", "Ctrl + M", "Ctrl + K"],
+        answer: "Ctrl + D",
+        explain: "Ctrl + D يضيف الصفحة إلى المفضلة."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يحدد شريط العنوان (الرابط) في المتصفح؟",
+        options: ["Ctrl + L", "Ctrl + U", "Ctrl + J", "Ctrl + G"],
+        answer: "Ctrl + L",
+        explain: "Ctrl + L ينقل المؤشر إلى شريط العنوان ويحدده."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يعرض جميع النوافذ والأسطح المكتبية (Task View)؟",
+        options: ["Win + Tab", "Alt + Tab", "Ctrl + Tab", "Win + Z"],
+        answer: "Win + Tab",
+        explain: "Win + Tab يفتح عرض المهام (Task View)."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يصغّر كل النوافذ دفعة واحدة؟",
+        options: ["Win + M", "Win + L", "Win + N", "Win + Q"],
+        answer: "Win + M",
+        explain: "Win + M (Minimize all) يصغّر كل النوافذ."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يرجعك إلى الصفحة السابقة في المتصفح؟",
+        options: ["Alt + السهم الأيسر ←", "Alt + السهم الأيمن →", "Ctrl + Z", "Ctrl + B"],
+        answer: "Alt + السهم الأيسر ←",
+        explain: "Alt + ← يرجع للصفحة السابقة، و Alt + → للأمام."
+      },
+      {
+        type: 'mcq',
+        q: "أي مفتاح يحدد الأحرف الكبيرة دائماً حتى تلغيه؟",
+        options: ["Caps Lock", "Shift", "Tab", "Ctrl"],
+        answer: "Caps Lock",
+        explain: "Caps Lock يثبّت الأحرف الكبيرة (الإنجليزية)."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يفتح قائمة ابدأ (Start)؟",
+        options: ["مفتاح Windows", "Ctrl + Alt", "Alt + F1", "Shift + Esc"],
+        answer: "مفتاح Windows",
+        explain: "مفتاح Windows يفتح قائمة ابدأ مباشرة."
+      },
+      {
+        type: 'mcq',
+        q: "ماذا يفعل مفتاح Print Screen (PrtSc)؟",
+        options: ["يلتقط صورة للشاشة", "يطبع صفحة", "يغلق الشاشة", "يقفل الجهاز"],
+        answer: "يلتقط صورة للشاشة",
+        explain: "PrtSc ينسخ صورة الشاشة إلى الحافظة."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يستبدل كلمة بكلمة أخرى في المستند (Replace)؟",
+        options: ["Ctrl + H", "Ctrl + F", "Ctrl + G", "Ctrl + R"],
+        answer: "Ctrl + H",
+        explain: "Ctrl + H يفتح البحث والاستبدال في أغلب البرامج."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يعيد تحميل الصفحة مع تجاوز الكاش؟",
+        options: ["Ctrl + F5", "Alt + F5", "Shift + F2", "Ctrl + F2"],
+        answer: "Ctrl + F5",
+        explain: "Ctrl + F5 يعيد تحميل الصفحة بالكامل متجاوزاً الذاكرة المؤقتة."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يعيد تسمية ملف محدد؟",
+        options: ["F2", "F3", "F4", "F6"],
+        answer: "F2",
+        explain: "F2 لإعادة التسمية."
+      },
+      {
+        type: 'mcq',
+        q: "أي اختصار يفتح قائمة الإعدادات السريعة (Quick Settings) في ويندوز 11؟",
+        options: ["Win + A", "Win + Q", "Win + H", "Win + Y"],
+        answer: "Win + A",
+        explain: "Win + A يفتح لوحة الإعدادات السريعة (واي فاي، صوت...)."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: للتراجع عن آخر خطوة نضغط Ctrl + ___",
+        answers: ["z"],
+        displayAnswer: "Ctrl + Z",
+        explain: "Ctrl + Z يتراجع عن آخر تعديل."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: لإعادة ما تم التراجع عنه نضغط Ctrl + ___",
+        answers: ["y"],
+        displayAnswer: "Ctrl + Y",
+        explain: "Ctrl + Y يعيد الخطوة التي تراجعت عنها."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: لتحديد كل النص نضغط Ctrl + ___",
+        answers: ["a"],
+        displayAnswer: "Ctrl + A",
+        explain: "Ctrl + A يحدد كل شيء."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: للبحث عن كلمة في الصفحة نضغط Ctrl + ___",
+        answers: ["f"],
+        displayAnswer: "Ctrl + F",
+        explain: "Ctrl + F يفتح البحث."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: للطباعة نضغط Ctrl + ___",
+        answers: ["p"],
+        displayAnswer: "Ctrl + P",
+        explain: "Ctrl + P يفتح نافذة الطباعة."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: لفتح ملف جديد نضغط Ctrl + ___",
+        answers: ["n"],
+        displayAnswer: "Ctrl + N",
+        explain: "Ctrl + N ينشئ ملفاً جديداً."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: لإغلاق التبويب الحالي نضغط Ctrl + ___",
+        answers: ["w"],
+        displayAnswer: "Ctrl + W",
+        explain: "Ctrl + W يغلق التبويب."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: لفتح تبويب جديد نضغط Ctrl + ___",
+        answers: ["t"],
+        displayAnswer: "Ctrl + T",
+        explain: "Ctrl + T يفتح تبويباً جديداً."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: لقفل الشاشة نضغط Win + ___",
+        answers: ["l"],
+        displayAnswer: "Win + L",
+        explain: "Win + L يقفل الجهاز."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: لفتح الإعدادات نضغط Win + ___",
+        answers: ["i"],
+        displayAnswer: "Win + I",
+        explain: "Win + I يفتح الإعدادات."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: لفتح نافذة التشغيل نضغط Win + ___",
+        answers: ["r"],
+        displayAnswer: "Win + R",
+        explain: "Win + R يفتح Run."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: للتبديل بين النوافذ نضغط Alt + ___",
+        answers: ["tab"],
+        displayAnswer: "Alt + Tab",
+        explain: "Alt + Tab يبدل بين النوافذ."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: لإغلاق البرنامج الحالي نضغط Alt + ___",
+        answers: ["f4"],
+        displayAnswer: "Alt + F4",
+        explain: "Alt + F4 يغلق النافذة النشطة."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: لتحديث الصفحة نضغط المفتاح ___",
+        answers: ["f5"],
+        displayAnswer: "F5",
+        explain: "F5 يحدّث الصفحة."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: لتغيير اسم ملف نضغط المفتاح ___",
+        answers: ["f2"],
+        displayAnswer: "F2",
+        explain: "F2 لإعادة التسمية."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: لتفعيل ملء الشاشة نضغط المفتاح ___",
+        answers: ["f11"],
+        displayAnswer: "F11",
+        explain: "F11 يفعّل وضع ملء الشاشة."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: لجعل النص عريضاً نضغط Ctrl + ___",
+        answers: ["b"],
+        displayAnswer: "Ctrl + B",
+        explain: "Ctrl + B للخط العريض."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: لجعل النص مائلاً نضغط Ctrl + ___",
+        answers: ["i"],
+        displayAnswer: "Ctrl + I",
+        explain: "Ctrl + I للخط المائل."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: لوضع خط تحت النص نضغط Ctrl + ___",
+        answers: ["u"],
+        displayAnswer: "Ctrl + U",
+        explain: "Ctrl + U للخط السفلي."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: لإعادة فتح آخر تبويب أُغلق نضغط Ctrl + Shift + ___",
+        answers: ["t"],
+        displayAnswer: "Ctrl + Shift + T",
+        explain: "Ctrl + Shift + T يعيد فتح التبويب المغلق."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: لفتح مدير المهام نضغط Ctrl + Shift + ___",
+        answers: ["esc"],
+        displayAnswer: "Ctrl + Shift + Esc",
+        explain: "Ctrl + Shift + Esc يفتح مدير المهام."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: للانتقال إلى بداية المستند نضغط Ctrl + ___",
+        answers: ["home"],
+        displayAnswer: "Ctrl + Home",
+        explain: "Ctrl + Home يرجع لبداية المستند."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: لإضافة صفحة للمفضلة نضغط Ctrl + ___",
+        answers: ["d"],
+        displayAnswer: "Ctrl + D",
+        explain: "Ctrl + D يضيف للمفضلة."
+      },
+      {
+        type: 'blank',
+        q: "أكمل الفراغ: لفتح أدوات المطور في المتصفح نضغط ___",
+        answers: ["f12"],
+        displayAnswer: "F12",
+        explain: "F12 يفتح DevTools."
+      }
+    ];
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    const modalQuiz = document.getElementById('modalQuiz');
+    const quizProgress = document.getElementById('quizProgress');
+    const quizScoreEl = document.getElementById('quizScore');
+    const quizQuestionEl = document.getElementById('quizQuestion');
+    const quizInteraction = document.getElementById('quizInteraction');
+    const quizFeedback = document.getElementById('quizFeedback');
+    const btnNextQuestion = document.getElementById('btnNextQuestion');
+
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answeredCurrent = false;
+
+    function startNewQuiz() {
+      // خلط عشوائي كامل في كل مرة يُفتح فيها الاختبار، واختيار 15 سؤالاً متنوعاً
+      currentQuestions = shuffleArray(QUIZ_BANK).slice(0, 15);
+      currentIndex = 0;
+      score = 0;
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      answeredCurrent = false;
+      quizFeedback.className = 'quiz-feedback';
+      quizFeedback.textContent = '';
+      btnNextQuestion.style.display = 'none';
+
+      if (currentIndex >= currentQuestions.length) {
+        quizProgress.textContent = 'انتهى الاختبار 🎉';
+        quizScoreEl.textContent = `النتيجة النهائية: ${score} / ${currentQuestions.length}`;
+        quizQuestionEl.innerHTML = `أحسنت! نتيجتك هي <b>${score}</b> من <b>${currentQuestions.length}</b>.`;
+        quizInteraction.innerHTML = `<button type="button" class="splash-btn" id="btnRestartQuiz" style="width:100%;">إعادة الاختبار بأسئلة وترتيب جديد 🔄</button>`;
+        document.getElementById('btnRestartQuiz').addEventListener('click', startNewQuiz);
+        setExplanation('🏆 نتيجة الاختبار', `حصلت على ${score} من ${currentQuestions.length}! يمكنك إعادة الاختبار بترتيب عشوائي جديد.`);
+        return;
+      }
+
+      const item = currentQuestions[currentIndex];
+      quizProgress.textContent = `السؤال ${currentIndex + 1} من ${currentQuestions.length}`;
+      quizScoreEl.textContent = `النتيجة: ${score}`;
+      quizQuestionEl.textContent = item.q;
+      quizInteraction.innerHTML = '';
+
+      if (item.type === 'mcq') {
+        const wrap = document.createElement('div');
+        wrap.className = 'quiz-options';
+        const shuffledOpts = shuffleArray(item.options);
+        shuffledOpts.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-opt-btn';
+          btn.textContent = opt;
+          btn.addEventListener('click', () => {
+            if (answeredCurrent) return;
+            answeredCurrent = true;
+            const isRight = (opt === item.answer);
+            if (isRight) {
+              score++;
+              btn.classList.add('correct');
+              showQuizFeedback(true, `✅ إجابة صحيحة! ${item.explain}`);
+            } else {
+              btn.classList.add('wrong');
+              wrap.querySelectorAll('.quiz-opt-btn').forEach(b => {
+                if (b.textContent === item.answer) b.classList.add('correct');
+              });
+              showQuizFeedback(false, `❌ إجابة خاطئة. الصحيح هو (${item.answer}): ${item.explain}`);
+            }
+          });
+          wrap.appendChild(btn);
+        });
+        quizInteraction.appendChild(wrap);
+      } else {
+        const wrap = document.createElement('div');
+        wrap.className = 'blank-wrap';
+        wrap.innerHTML = `
+          <input type="text" id="blankInput" placeholder="اكتب الإجابة هنا..." autocomplete="off" />
+          <button type="button" class="btn" id="btnCheckBlank" style="padding:0 16px; font-size:13px;">تحقق ✓</button>
+        `;
+        quizInteraction.appendChild(wrap);
+        const inp = document.getElementById('blankInput');
+        const checkFn = () => {
+          if (answeredCurrent) return;
+          const userVal = inp.value.trim().toLowerCase();
+          if (!userVal) return;
+          answeredCurrent = true;
+          inp.disabled = true;
+          const isRight = item.answers.includes(userVal);
+          if (isRight) {
+            score++;
+            showQuizFeedback(true, `✅ ممتاز! الإجابة صحيحة (${item.displayAnswer}). ${item.explain}`);
+          } else {
+            showQuizFeedback(false, `❌ إجابة غير صحيحة. الإجابة الصحيحة هي (${item.displayAnswer}): ${item.explain}`);
+          }
+        };
+        document.getElementById('btnCheckBlank').addEventListener('click', checkFn);
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') checkFn(); });
+        setTimeout(() => inp.focus(), 60);
+      }
+    }
+
+    function showQuizFeedback(isOk, msg) {
+      quizScoreEl.textContent = `النتيجة: ${score}`;
+      quizFeedback.textContent = msg;
+      quizFeedback.className = 'quiz-feedback show ' + (isOk ? 'ok' : 'err');
+      btnNextQuestion.style.display = 'block';
+    }
+
+    btnNextQuestion.addEventListener('click', () => {
+      currentIndex++;
+      renderQuizQuestion();
+    });
+
+    document.getElementById('btnQuiz').addEventListener('click', () => {
+      modalQuiz.classList.add('open');
+      startNewQuiz();
+    });
+
+    document.getElementById('btnCloseQuiz').addEventListener('click', () => {
+      modalQuiz.classList.remove('open');
+    });
+
+    modalQuiz.addEventListener('click', (e) => {
+      if (e.target === modalQuiz) modalQuiz.classList.remove('open');
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  
+    // ==========================================
+    // لوحة المفاتيح العرضية الكاملة + ثيم الصورة
+    // ==========================================
+    (function () {
+      const overlay = document.getElementById('lsOverlay');
+      const board = document.getElementById('lsBoard');
+      const lsCombo = document.getElementById('lsCombo');
+      const lsText = document.getElementById('lsText');
+      const lsColor = document.getElementById('lsColor');
+      const lsFile = document.getElementById('lsFile');
+      const lsModeBtn = document.getElementById('lsMode');
+      const lsRainbowBtn = document.getElementById('lsRainbow');
+      const COLS = 22.5, ROWS = 6.5;
+      const keys = [];
+      const SUB = { '1':'!','2':'@','3':'#','4':'$','5':'%','6':'^','7':'&','8':'*','9':'(','0':')','-':'_','=':'+','[':'{',']':'}','\\':'|',';':':',"'":'"',',':'<','.':'>','/':'?','`':'~' };
+      const EXTRA = {
+        PrtSc: ['Print Screen', 'يلتقط صورة للشاشة كاملة وينسخها للحافظة. جرّب Win + Shift + S لتحديد جزء فقط.'],
+        ScrLk: ['Scroll Lock', 'قفل التمرير: قليل الاستخدام اليوم، وكان يغيّر عمل أسهم التمرير في الجداول.'],
+        Pause: ['Pause / Break', 'يوقف بعض العمليات مؤقتاً، ومع Win يفتح خصائص النظام.'],
+        Insert: ['Insert', 'يبدّل بين وضع إدراج النص ووضع الكتابة فوق النص الموجود.'],
+        Home: ['Home', 'ينقل المؤشر إلى بداية السطر، ومع Ctrl إلى بداية المستند.'],
+        End: ['End', 'ينقل المؤشر إلى نهاية السطر، ومع Ctrl إلى نهاية المستند.'],
+        PgUp: ['Page Up', 'يصعد صفحة كاملة للأعلى في المستند أو الموقع.'],
+        PgDn: ['Page Down', 'ينزل صفحة كاملة للأسفل في المستند أو الموقع.'],
+        NumLock: ['Num Lock', 'يفعّل أو يعطّل لوحة الأرقام الجانبية على يمين الكيبورد.'],
+        Menu: ['Menu', 'يفتح قائمة الزر الأيمن (القائمة السياقية) للعنصر المحدد.']
+      };
+      function add(label, k, x, y, w, h, opt) {
+        opt = opt || {};
+        keys.push({ label, k, x, y, w: w || 1, h: h || 1, sub: opt.np ? '' : (opt.sub || SUB[k] || ''), mod: opt.mod || '', np: !!opt.np });
+      }
+      // الصف 0
+      add('Esc','Esc',0,0);
+      ['F1','F2','F3','F4'].forEach((f,i)=>add(f,f,2+i,0));
+      ['F5','F6','F7','F8'].forEach((f,i)=>add(f,f,6.5+i,0));
+      ['F9','F10','F11','F12'].forEach((f,i)=>add(f,f,11+i,0));
+      add('PrtSc','PrtSc',15.25,0); add('ScrLk','ScrLk',16.25,0); add('Pause','Pause',17.25,0);
+      // الصف 1
+      add('`','`',0,1.5);
+      '1234567890-='.split('').forEach((c,i)=>add(c,c,1+i,1.5));
+      add('⌫','Backspace',13,1.5,2);
+      add('Ins','Insert',15.25,1.5); add('Home','Home',16.25,1.5); add('PgUp','PgUp',17.25,1.5);
+      add('Num','NumLock',18.5,1.5); add('/','/',19.5,1.5,1,1,{np:1}); add('*','*',20.5,1.5,1,1,{np:1}); add('-','-',21.5,1.5,1,1,{np:1});
+      // الصف 2
+      add('Tab','Tab',0,2.5,1.5);
+      'QWERTYUIOP'.split('').forEach((c,i)=>add(c,c,1.5+i,2.5));
+      add('[','[',11.5,2.5); add(']',']',12.5,2.5); add('\\','\\',13.5,2.5,1.5);
+      add('Del','Delete',15.25,2.5); add('End','End',16.25,2.5); add('PgDn','PgDn',17.25,2.5);
+      add('7','7',18.5,2.5,1,1,{np:1}); add('8','8',19.5,2.5,1,1,{np:1}); add('9','9',20.5,2.5,1,1,{np:1}); add('+','+',21.5,2.5,1,2,{np:1});
+      // الصف 3
+      add('Caps','Caps',0,3.5,1.75,1,{mod:'Caps'});
+      'ASDFGHJKL'.split('').forEach((c,i)=>add(c,c,1.75+i,3.5));
+      add(';',';',10.75,3.5); add("'","'",11.75,3.5); add('Enter','Enter',12.75,3.5,2.25);
+      add('4','4',18.5,3.5,1,1,{np:1}); add('5','5',19.5,3.5,1,1,{np:1}); add('6','6',20.5,3.5,1,1,{np:1});
+      // الصف 4
+      add('Shift','Shift',0,4.5,2.25,1,{mod:'Shift'});
+      'ZXCVBNM'.split('').forEach((c,i)=>add(c,c,2.25+i,4.5));
+      add(',',',',9.25,4.5); add('.','.',10.25,4.5); add('/','/',11.25,4.5);
+      add('Shift','Shift',12.25,4.5,2.75,1,{mod:'Shift'});
+      add('▲','ArrowUp',16.25,4.5);
+      add('1','1',18.5,4.5,1,1,{np:1}); add('2','2',19.5,4.5,1,1,{np:1}); add('3','3',20.5,4.5,1,1,{np:1}); add('Enter','Enter',21.5,4.5,1,2,{np:1});
+      // الصف 5
+      add('Ctrl','Ctrl',0,5.5,1.25,1,{mod:'Ctrl'}); add('⊞','Win',1.25,5.5,1.25,1,{mod:'Win'}); add('Alt','Alt',2.5,5.5,1.25,1,{mod:'Alt'});
+      add('Space',' ',3.75,5.5,6.25);
+      add('Alt','Alt',10,5.5,1.25,1,{mod:'Alt'}); add('⊞','Win',11.25,5.5,1.25,1,{mod:'Win'}); add('Menu','Menu',12.5,5.5,1.25); add('Ctrl','Ctrl',13.75,5.5,1.25,1,{mod:'Ctrl'});
+      add('◀','ArrowLeft',15.25,5.5); add('▼','ArrowDown',16.25,5.5); add('▶','ArrowRight',17.25,5.5);
+      add('0','0',18.5,5.5,2,1,{np:1}); add('.','.',20.5,5.5,1,1,{np:1});
+
+      keys.forEach(def => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'ls-key';
+        b.innerHTML = (def.sub ? '<i></i>' : '') + '<span></span>';
+        if (def.sub) b.firstChild.textContent = def.sub;
+        b.lastChild.textContent = def.label;
+        def.el = b;
+        b.addEventListener('pointerdown', e => { e.preventDefault(); press(def); });
+        board.appendChild(b);
+      });
+
+      function syncMods() {
+        const st = { Ctrl: ctrlActive, Shift: shiftActive, Alt: altActive, Win: winActive, Caps: capsActive };
+        keys.forEach(d => { if (d.mod) d.el.classList.toggle('on', !!st[d.mod]); });
+      }
+      function press(def) {
+        def.el.classList.add('pressed');
+        setTimeout(() => def.el.classList.remove('pressed'), 120);
+        if (EXTRA[def.k]) {
+          setExplanation('⌨️ ' + EXTRA[def.k][0], EXTRA[def.k][1]);
+        } else {
+          handleKeyPress(def.k, def.np ? undefined : SUB[def.k]);
+        }
+        syncMods();
+      }
+
+      // مزامنة الفقاعة مع شرح التطبيق الأساسي
+      function mirrorBubble() { lsCombo.textContent = explainCombo.textContent; lsText.textContent = explainText.textContent; }
+      new MutationObserver(mirrorBubble).observe(document.getElementById('explainBox'), { childList: true, subtree: true, characterData: true });
+      mirrorBubble();
+
+      // ---- الثيم: صورة + لون ----
+      const LS_KEY = 'neon_kb_ls';
+      let cfg = { mode: 'lines', rainbow: false, img: null };
+      try { Object.assign(cfg, JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch (_) {}
+      let srcImg = null;
+      function saveCfg() { try { localStorage.setItem(LS_KEY, JSON.stringify(cfg)); } catch (_) {} }
+      function loadSrc(cb) {
+        if (!cfg.img) { srcImg = null; cb(); return; }
+        const im = new Image();
+        im.onload = () => { srcImg = im; cb(); };
+        im.onerror = () => { srcImg = null; cfg.img = null; cb(); };
+        im.src = cfg.img;
+      }
+      function currentRGB() {
+        if (lsColor.value) {
+          const n = parseInt(getComputedStyleNeon().slice(1), 16);
+          return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+        }
+      }
+      function getComputedStyleNeon() {
+        const v = getComputedStyle(document.body).getPropertyValue('--neon').trim();
+        if (/^#[0-9a-f]{6}$/i.test(v)) return v;
+        if (/^#[0-9a-f]{3}$/i.test(v)) return '#' + v.slice(1).split('').map(c => c + c).join('');
+        return '#00f3ff';
+      }
+      function hsl2rgb(h) {
+        const f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (0.5 - 0.5 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
+        return [f(0), f(8), f(4)];
+      }
+      function defaultArt(ctx, W, H) {
+        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#fff'; ctx.lineCap = 'round';
+        for (let layer = 0; layer < 9; layer++) {
+          ctx.lineWidth = Math.max(1.5, H * 0.006) * (1 + layer * 0.12);
+          const amp = H * (0.05 + layer * 0.03), base = H * (0.2 + layer * 0.095), f = 2 + layer * 0.35;
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 4) {
+            const y = base + Math.sin(x / W * Math.PI * f + layer) * amp + Math.sin(x / W * Math.PI * f * 2.7) * amp * 0.35;
+            x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.lineWidth = Math.max(2, H * 0.008);
+        for (let r = 1; r <= 4; r++) { ctx.beginPath(); ctx.arc(W * 0.8, H * 0.28, H * 0.06 * r, 0, Math.PI * 2); ctx.stroke(); }
+      }
+      let artURL = null, renderTimer = null;
+      function renderArt() {
+        const bw = board.offsetWidth, bh = board.offsetHeight;
+        if (!bw || !bh) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const W = Math.round(bw * dpr), H = Math.round(bh * dpr);
+        const src = document.createElement('canvas'); src.width = W; src.height = H;
+        const sc = src.getContext('2d', { willReadFrequently: true });
+        let useEdges = false;
+        if (srcImg) {
+          sc.fillStyle = '#000'; sc.fillRect(0, 0, W, H);
+          const r = Math.max(W / srcImg.width, H / srcImg.height);
+          const dw = srcImg.width * r, dh = srcImg.height * r;
+          sc.filter = 'blur(' + Math.max(0.8, dpr * 0.6) + 'px)';
+          sc.drawImage(srcImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+          sc.filter = 'none';
+          useEdges = cfg.mode === 'lines';
+        } else { defaultArt(sc, W, H); }
+        const d = sc.getImageData(0, 0, W, H).data;
+        const lum = new Float32Array(W * H);
+        for (let i = 0, p = 0; i < d.length; i += 4, p++) lum[p] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        const out = document.createElement('canvas'); out.width = W; out.height = H;
+        const oc = out.getContext('2d');
+        const img = oc.createImageData(W, H), o = img.data;
+        const base = currentRGB();
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            const p = y * W + x; let a;
+            if (useEdges && x > 0 && y > 0 && x < W - 1 && y < H - 1) {
+              const gx = -lum[p - W - 1] - 2 * lum[p - 1] - lum[p + W - 1] + lum[p - W + 1] + 2 * lum[p + 1] + lum[p + W + 1];
+              const gy = -lum[p - W - 1] - 2 * lum[p - W] - lum[p - W + 1] + lum[p + W - 1] + 2 * lum[p + W] + lum[p + W + 1];
+              a = Math.min(255, (Math.sqrt(gx * gx + gy * gy) - 22) * 3.2);
+            } else if (!useEdges) {
+              a = Math.min(255, Math.pow(lum[p] / 255, 1.15) * 300);
+            } else a = 0;
+            if (a < 0) a = 0;
+            const c = cfg.rainbow ? hsl2rgb((x / W) * 330) : base;
+            const q = p * 4;
+            o[q] = c[0]; o[q + 1] = c[1]; o[q + 2] = c[2]; o[q + 3] = a;
+          }
+        }
+        oc.putImageData(img, 0, 0);
+        const fin = document.createElement('canvas'); fin.width = W; fin.height = H;
+        const fc = fin.getContext('2d');
+        fc.filter = 'blur(' + Math.max(3, dpr * 3) + 'px)'; fc.globalAlpha = 0.9; fc.drawImage(out, 0, 0);
+        fc.filter = 'none'; fc.globalAlpha = 1; fc.globalCompositeOperation = 'lighter'; fc.drawImage(out, 0, 0);
+        fin.toBlob(blob => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          board.style.setProperty('--ls-art', 'url(' + url + ')');
+          keys.forEach(k => { k.el.style.backgroundImage = 'var(--ls-art)'; });
+          if (artURL) URL.revokeObjectURL(artURL);
+          artURL = url;
+        });
+      }
+      function scheduleRender() { clearTimeout(renderTimer); renderTimer = setTimeout(renderArt, 60); }
+
+      function layout() {
+        const rot = window.innerHeight > window.innerWidth;
+        overlay.classList.toggle('rot', rot);
+        const stage = overlay.querySelector('.ls-stage');
+        const aw = stage.clientWidth - 16, ah = stage.clientHeight - 12;
+        const u = Math.max(8, Math.min(aw / (COLS + 0.4), ah / (ROWS + 0.4)));
+        board.style.width = (COLS * u + 0.4 * u) + 'px';
+        board.style.height = (ROWS * u + 0.4 * u) + 'px';
+        const g = Math.max(1.5, u * 0.05), off = 0.2 * u;
+        keys.forEach(k => {
+          const e = k.el, l = off + k.x * u + g, t = off + k.y * u + g;
+          e.style.left = l + 'px'; e.style.top = t + 'px';
+          e.style.width = (k.w * u - 2 * g) + 'px'; e.style.height = (k.h * u - 2 * g) + 'px';
+          e.style.backgroundSize = board.offsetWidth + 'px ' + board.offsetHeight + 'px';
+          e.style.backgroundPosition = (-(l)) + 'px ' + (-(t)) + 'px';
+          e.style.fontSize = (u * 0.3) + 'px';
+          if (e.firstChild && e.firstChild.tagName === 'I') e.firstChild.style.fontSize = (u * 0.22) + 'px';
+        });
+        scheduleRender();
+      }
+      function syncUI() {
+        lsModeBtn.textContent = cfg.mode === 'lines' ? '〰️ خطوط' : '🌟 توهج';
+        lsRainbowBtn.style.outline = cfg.rainbow ? '2px solid var(--neon)' : 'none';
+        lsColor.value = getComputedStyleNeon();
+      }
+      function open() {
+        overlay.classList.add('open');
+        try { document.documentElement.requestFullscreen().catch(() => {}); } catch (_) {}
+        try { screen.orientation.lock('landscape').catch(() => {}); } catch (_) {}
+        syncUI(); mirrorBubble();
+        loadSrc(() => requestAnimationFrame(layout));
+      }
+      function close() {
+        overlay.classList.remove('open');
+        try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {}
+        try { screen.orientation.unlock(); } catch (_) {}
+        editor.focus();
+      }
+      document.getElementById('btnLandscape').addEventListener('click', open);
+      document.getElementById('lsClose').addEventListener('click', close);
+      window.addEventListener('resize', () => { if (overlay.classList.contains('open')) layout(); });
+
+      document.getElementById('lsPick').addEventListener('click', () => lsFile.click());
+      lsFile.addEventListener('change', () => {
+        const f = lsFile.files && lsFile.files[0];
+        if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          const im = new Image();
+          im.onload = () => {
+            const m = Math.min(1, 1000 / Math.max(im.width, im.height));
+            const c = document.createElement('canvas'); c.width = Math.round(im.width * m); c.height = Math.round(im.height * m);
+            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+            cfg.img = c.toDataURL('image/jpeg', 0.8);
+            saveCfg(); srcImg = im; layout();
+            setExplanation('🖼️ ثيم الصورة', 'تم تطبيق صورتك على المفاتيح. جرّب تبديل النمط (خطوط/توهج) أو غيّر اللون.');
+          };
+          im.src = rd.result;
+        };
+        rd.readAsDataURL(f);
+        lsFile.value = '';
+      });
+      lsModeBtn.addEventListener('click', () => { cfg.mode = cfg.mode === 'lines' ? 'glow' : 'lines'; saveCfg(); syncUI(); scheduleRender(); });
+      lsRainbowBtn.addEventListener('click', () => { cfg.rainbow = !cfg.rainbow; saveCfg(); syncUI(); scheduleRender(); });
+      lsColor.addEventListener('input', () => {
+        cfg.rainbow = false;
+        document.querySelectorAll('.color-pill').forEach(p => p.classList.remove('selected'));
+        document.body.className = '';
+        applyCustomNeon(lsColor.value);
+        const ci = document.getElementById('customNeon'); if (ci) ci.value = lsColor.value;
+        try { localStorage.setItem('neon_kb_color', JSON.stringify({ custom: lsColor.value })); } catch (_) {}
+        syncUI(); scheduleRender();
+      });
+      document.getElementById('lsReset').addEventListener('click', () => {
+        cfg.img = null; srcImg = null; cfg.mode = 'lines'; cfg.rainbow = false; saveCfg(); syncUI(); scheduleRender();
+      });
+      // عند تغيير اللون من الإعدادات
+      document.querySelectorAll('.color-pill').forEach(p => p.addEventListener('click', () => setTimeout(() => { syncUI(); scheduleRender(); }, 0)));
+      window.__lsOpen = open;
+    })();
+  </script>
+</body>
+</html>
